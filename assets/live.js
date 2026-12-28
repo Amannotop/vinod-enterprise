@@ -5,7 +5,11 @@ import {cleanCategory,cleanProduct,cleanService,cleanSettings,safeImage} from '.
 export async function refresh(){
  const base=document.documentElement.dataset.base;
  const get=async suffix=>(await fetch(config.database+suffix,{cache:'no-store',signal:AbortSignal.timeout(18000)})).json();
- const {data,rev}=await get('');if(!data||!rev||rev===revision)return;
+ const {data,rev}=await get('');
+ if(rev){let hidden=false;document.addEventListener('visibilitychange',async()=>{
+ if(document.hidden){hidden=true;return}if(!hidden)return;hidden=false;
+ try{const latest=await get('');if(latest.rev&&latest.rev!==rev&&!document.querySelector('dialog[open], [data-enquiry], [data-buy]')&&!document.activeElement.matches('input,textarea,select'))location.reload()}catch{}
+ });}if(!data||!rev||rev===revision)return;
  const clean=(rows,fn)=>rows.map(fn).filter(x=>!x.errors.length&&x.value.visible).map(x=>x.value);
  const categories=clean(data.categories,cleanCategory),products=clean(data.products,x=>cleanProduct(x,categories)),services=clean(data.services,x=>cleanService(x,categories)),settings=cleanSettings(data.settings).value;
  const site=createSite({base,origin:location.origin,art,products,services,categories,settings});
