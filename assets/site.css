@@ -16,6 +16,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .tint-blue{--t:#e4e9fb;--k:#27348b}.tint-coral{--t:#fde7e0;--k:#a83a22}.tint-gold{--t:#fff0cc;--k:#7d5200}.tint-green{--t:#dcf1e6;--k:#12664a}.tint-violet{--t:#ebe4fa;--k:#583a9e}.tint-slate{--t:#e8ebf2;--k:#414b68}
 
 /* Header */
+.demo{background:var(--ink);color:#fff;text-align:center;padding:.6rem 1rem}.demo a{color:var(--gold)}
 .top{background:#fffffff2;backdrop-filter:blur(14px);position:sticky;top:0;z-index:10;border-bottom:1px solid var(--line)}
 .bar{display:flex;align-items:center;gap:1.25rem;min-height:4.75rem}
 .brand{display:flex;align-items:center;gap:.65rem;font-weight:700;font-size:1.35rem;line-height:1;letter-spacing:-.025em;color:var(--ink);text-decoration:none;white-space:nowrap}.brand svg{width:2.5rem;flex:none}

@@ -5,6 +5,7 @@ A static website for GitHub Pages, with its catalogue in Google Sheets and photo
 - `data/` products, services, categories and shop details. Used only until the database address is set in `admin/config.js`.
 - `images/` website photos that are not in Drive.
 - `google/Code.gs` the Google Apps Script that reads and saves the catalogue.
+- `demo/` sample products, published separately at `/demo/`. Delete this folder and its step in `deploy.yml` to remove it.
 - `build.js` and `lib/` turn the data into finished pages. No dependencies.
 - `assets/` website styles, scripts and fonts.
 - `admin/` the shop manager, used on the web at `/admin/` and inside the desktop app.

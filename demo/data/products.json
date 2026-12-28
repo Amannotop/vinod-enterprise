@@ -1,0 +1,425 @@
+[
+ {
+  "id": "case-blue",
+  "name": "Silicone phone case, blue",
+  "category": "mobile-accessories",
+  "sub": "mobile-covers-and-back-cases",
+  "price": 399,
+  "salePrice": 249,
+  "available": true,
+  "featured": true,
+  "popular": true,
+  "visible": true,
+  "images": [
+   "images/products/case-blue.webp"
+  ],
+  "description": "Soft-touch case with raised edges around the camera and screen.",
+  "specs": [
+   {
+    "k": "Material",
+    "v": "Silicone"
+   },
+   {
+    "k": "Colour",
+    "v": "Blue"
+   }
+  ],
+  "createdAt": "2026-12-28T10:00:00Z"
+ },
+ {
+  "id": "case-coral",
+  "name": "Matte phone case",
+  "category": "mobile-accessories",
+  "sub": "mobile-covers-and-back-cases",
+  "price": 299,
+  "salePrice": null,
+  "available": true,
+  "featured": false,
+  "popular": true,
+  "visible": true,
+  "images": [
+   "images/products/case-coral.webp"
+  ],
+  "description": "Slim matte case in two colours. Tell us your phone model when you order.",
+  "specs": [
+   {
+    "k": "Colours",
+    "v": "Coral, mint"
+   }
+  ],
+  "createdAt": "2026-12-23T10:00:00Z"
+ },
+ {
+  "id": "charger",
+  "name": "20W USB-C wall charger",
+  "category": "mobile-accessories",
+  "sub": "mobile-chargers-and-adapters",
+  "price": 999,
+  "salePrice": 749,
+  "available": true,
+  "featured": true,
+  "popular": true,
+  "visible": true,
+  "images": [
+   "images/products/charger.webp"
+  ],
+  "description": "Compact charger for phones and earbuds.",
+  "specs": [
+   {
+    "k": "Power",
+    "v": "20 W"
+   },
+   {
+    "k": "Port",
+    "v": "USB-C"
+   }
+  ],
+  "createdAt": "2026-12-18T10:00:00Z"
+ },
+ {
+  "id": "cable",
+  "name": "USB-C cable, 1.5 m",
+  "category": "mobile-accessories",
+  "sub": "usb-cables-and-data-cables",
+  "price": 349,
+  "salePrice": 199,
+  "available": true,
+  "featured": false,
+  "popular": true,
+  "visible": true,
+  "images": [
+   "images/products/cable.webp"
+  ],
+  "description": "Flexible charging and data cable.",
+  "specs": [
+   {
+    "k": "Length",
+    "v": "1.5 m"
+   },
+   {
+    "k": "Connectors",
+    "v": "USB-C to USB-C"
+   }
+  ],
+  "createdAt": "2026-12-13T10:00:00Z"
+ },
+ {
+  "id": "headphones",
+  "name": "Wireless headphones",
+  "category": "mobile-accessories",
+  "sub": "earphones-and-headphones",
+  "price": 2499,
+  "salePrice": 1799,
+  "available": true,
+  "featured": true,
+  "popular": true,
+  "visible": true,
+  "images": [
+   "images/products/headphones.webp"
+  ],
+  "description": "Over-ear headphones with soft cushions.",
+  "specs": [
+   {
+    "k": "Connection",
+    "v": "Bluetooth"
+   },
+   {
+    "k": "Fit",
+    "v": "Over-ear"
+   }
+  ],
+  "createdAt": "2026-12-25T10:00:00Z"
+ },
+ {
+  "id": "buds",
+  "name": "Wireless earbuds",
+  "category": "mobile-accessories",
+  "sub": "earphones-and-headphones",
+  "price": 1499,
+  "salePrice": null,
+  "available": true,
+  "featured": true,
+  "popular": false,
+  "visible": true,
+  "images": [
+   "images/products/buds.webp"
+  ],
+  "description": "Pocket-size earbuds with a charging case.",
+  "specs": [
+   {
+    "k": "Connection",
+    "v": "Bluetooth"
+   }
+  ],
+  "createdAt": "2026-12-20T10:00:00Z"
+ },
+ {
+  "id": "power-bank",
+  "name": "10,000 mAh power bank",
+  "category": "mobile-accessories",
+  "sub": "power-banks",
+  "price": 1299,
+  "salePrice": 999,
+  "available": true,
+  "featured": true,
+  "popular": true,
+  "visible": true,
+  "images": [
+   "images/products/power-bank.webp"
+  ],
+  "description": "Slim power bank with charge indicator lights.",
+  "specs": [
+   {
+    "k": "Capacity",
+    "v": "10,000 mAh"
+   },
+   {
+    "k": "Colours",
+    "v": "Navy, yellow"
+   }
+  ],
+  "createdAt": "2026-12-15T10:00:00Z"
+ },
+ {
+  "id": "speaker",
+  "name": "Bluetooth speaker",
+  "category": "mobile-accessories",
+  "sub": "bluetooth-speakers",
+  "price": 1899,
+  "salePrice": null,
+  "available": false,
+  "featured": false,
+  "popular": false,
+  "visible": true,
+  "images": [
+   "images/products/speaker.webp"
+  ],
+  "description": "Portable speaker for home and travel.",
+  "specs": [
+   {
+    "k": "Connection",
+    "v": "Bluetooth"
+   }
+  ],
+  "createdAt": "2026-12-27T10:00:00Z"
+ },
+ {
+  "id": "usb",
+  "name": "64 GB USB drive",
+  "category": "mobile-accessories",
+  "sub": "memory-cards-and-usb-drives",
+  "price": 549,
+  "salePrice": 449,
+  "available": true,
+  "featured": false,
+  "popular": false,
+  "visible": true,
+  "images": [
+   "images/products/usb.webp"
+  ],
+  "description": "USB drive for photos and documents. A memory card in the same size is also available.",
+  "specs": [
+   {
+    "k": "Capacity",
+    "v": "64 GB"
+   }
+  ],
+  "createdAt": "2026-12-22T10:00:00Z"
+ },
+ {
+  "id": "stand",
+  "name": "Desk phone stand",
+  "category": "mobile-accessories",
+  "sub": "mobile-stands-and-holders",
+  "price": 299,
+  "salePrice": null,
+  "available": true,
+  "featured": false,
+  "popular": false,
+  "visible": true,
+  "images": [
+   "images/products/stand.webp"
+  ],
+  "description": "Holds your phone upright for calls and videos.",
+  "specs": [
+   {
+    "k": "Colour",
+    "v": "White"
+   }
+  ],
+  "createdAt": "2026-12-17T10:00:00Z"
+ },
+ {
+  "id": "frame-wood",
+  "name": "Wooden photo frame, 8 × 10",
+  "category": "photo-frames-and-printing",
+  "sub": "zero-photo-frames",
+  "price": 599,
+  "salePrice": 449,
+  "available": true,
+  "featured": true,
+  "popular": false,
+  "visible": true,
+  "images": [
+   "images/products/frame-wood.webp"
+  ],
+  "description": "Wood-finish frame with a white mount. Send us your photo on WhatsApp.",
+  "specs": [
+   {
+    "k": "Size",
+    "v": "8 × 10 in"
+   },
+   {
+    "k": "Finish",
+    "v": "Wood"
+   }
+  ],
+  "createdAt": "2026-12-12T10:00:00Z"
+ },
+ {
+  "id": "frame-black",
+  "name": "Family photo frame, black",
+  "category": "photo-frames-and-printing",
+  "sub": "custom-photo-frames",
+  "price": 699,
+  "salePrice": null,
+  "available": true,
+  "featured": true,
+  "popular": false,
+  "visible": true,
+  "images": [
+   "images/products/frame-black.webp"
+  ],
+  "description": "Square black frame with your photo printed and fitted.",
+  "specs": [
+   {
+    "k": "Size",
+    "v": "10 × 10 in"
+   },
+   {
+    "k": "Colour",
+    "v": "Black"
+   }
+  ],
+  "createdAt": "2026-12-24T10:00:00Z"
+ },
+ {
+  "id": "frame-set",
+  "name": "Set of three photo frames",
+  "category": "photo-frames-and-printing",
+  "sub": "personalised-photo-gifts",
+  "price": 1199,
+  "salePrice": 899,
+  "available": true,
+  "featured": false,
+  "popular": false,
+  "visible": true,
+  "images": [
+   "images/products/frame-set.webp"
+  ],
+  "description": "Three colourful frames, printed with photos you choose.",
+  "specs": [
+   {
+    "k": "Pieces",
+    "v": "3"
+   }
+  ],
+  "createdAt": "2026-12-19T10:00:00Z"
+ },
+ {
+  "id": "notebooks",
+  "name": "Hardcover notebooks, pack of 3",
+  "category": "stationery",
+  "sub": "notebooks-and-registers",
+  "price": 450,
+  "salePrice": 360,
+  "available": true,
+  "featured": true,
+  "popular": false,
+  "visible": true,
+  "images": [
+   "images/products/notebooks.webp"
+  ],
+  "description": "Three ruled notebooks with elastic bands.",
+  "specs": [
+   {
+    "k": "Pages",
+    "v": "160 each"
+   },
+   {
+    "k": "Ruling",
+    "v": "Single line"
+   }
+  ],
+  "createdAt": "2026-12-14T10:00:00Z"
+ },
+ {
+  "id": "spiral",
+  "name": "Spiral notebook",
+  "category": "stationery",
+  "sub": "notebooks-and-registers",
+  "price": 120,
+  "salePrice": null,
+  "available": true,
+  "featured": false,
+  "popular": false,
+  "visible": true,
+  "images": [
+   "images/products/spiral.webp"
+  ],
+  "description": "Lies flat when open, so it is easy to write in.",
+  "specs": [
+   {
+    "k": "Pages",
+    "v": "200"
+   }
+  ],
+  "createdAt": "2026-12-26T10:00:00Z"
+ },
+ {
+  "id": "pens",
+  "name": "Pens and pencils, set of 5",
+  "category": "stationery",
+  "sub": "pens-pencils-and-erasers",
+  "price": 150,
+  "salePrice": null,
+  "available": true,
+  "featured": false,
+  "popular": false,
+  "visible": true,
+  "images": [
+   "images/products/pens.webp"
+  ],
+  "description": "Three ball pens and two pencils with erasers.",
+  "specs": [
+   {
+    "k": "Pieces",
+    "v": "5"
+   }
+  ],
+  "createdAt": "2026-12-21T10:00:00Z"
+ },
+ {
+  "id": "cup",
+  "name": "Pen stand with pens",
+  "category": "stationery",
+  "sub": "office-stationery",
+  "price": null,
+  "salePrice": null,
+  "available": true,
+  "featured": false,
+  "popular": false,
+  "visible": true,
+  "images": [
+   "images/products/cup.webp"
+  ],
+  "description": "Desk pen stand, filled with two pens and two pencils.",
+  "specs": [
+   {
+    "k": "Colour",
+    "v": "Yellow"
+   }
+  ],
+  "createdAt": "2026-12-16T10:00:00Z"
+ }
+]

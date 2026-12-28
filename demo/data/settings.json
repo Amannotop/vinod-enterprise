@@ -1,0 +1,44 @@
+{
+ "businessName": "Vinod Enterprise",
+ "headline": "Phone accessories, photo frames, stationery and PAN card help, all at one shop.",
+ "intro": "Look through what we have, then send us your order on WhatsApp.",
+ "whatsapp": "+918837040369",
+ "phone": "",
+ "email": "",
+ "address": "Example Market Road\nYour City",
+ "hours": "Monday to Saturday: 10 am to 8 pm",
+ "mapLink": "",
+ "social": {
+  "facebook": "",
+  "instagram": "",
+  "youtube": ""
+ },
+ "goatcounter": "",
+ "why": [
+  {
+   "title": "Several errands, one visit",
+   "text": "Pick up a charger, print a photo, buy a notebook and ask about your PAN card at the same counter."
+  },
+  {
+   "title": "Ask before you travel",
+   "text": "Send a WhatsApp message to confirm price and stock before you come to the shop."
+  },
+  {
+   "title": "Frames made for your photo",
+   "text": "Tell us the photo, the size and the style you want, and we will take it from there."
+  },
+  {
+   "title": "No account needed",
+   "text": "Browse everything freely. Nothing to sign up for and no online payment."
+  }
+ ],
+ "banners": [
+  {
+   "image": "images/banners/banner.webp",
+   "title": "",
+   "text": "",
+   "link": "",
+   "active": true
+  }
+ ]
+}

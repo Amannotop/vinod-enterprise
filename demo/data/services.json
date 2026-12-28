@@ -1,0 +1,82 @@
+[
+ {
+  "id": "domestic-money-transfer",
+  "name": "Domestic money transfer",
+  "category": "money-transfer",
+  "description": "Send money to a bank account within India. Message us with the amount and we will tell you the charge and what to bring.",
+  "price": null,
+  "image": null,
+  "available": true,
+  "visible": true
+ },
+ {
+  "id": "money-transfer-assistance",
+  "name": "Money transfer assistance",
+  "category": "money-transfer",
+  "description": "Not sure which details are needed for a transfer? We will help you get them right before you send.",
+  "price": null,
+  "image": null,
+  "available": true,
+  "visible": true
+ },
+ {
+  "id": "cash-withdrawal",
+  "name": "Cash withdrawal",
+  "category": "money-transfer",
+  "description": "Cash withdrawal at the shop. Message us before you visit to check it is available.",
+  "price": null,
+  "image": null,
+  "available": true,
+  "visible": false
+ },
+ {
+  "id": "other-financial-services",
+  "name": "Other financial services",
+  "category": "money-transfer",
+  "description": "Looking for a financial service that is not listed here? Ask us and we will tell you whether we can help.",
+  "price": null,
+  "image": null,
+  "available": true,
+  "visible": true
+ },
+ {
+  "id": "new-pan-card-application",
+  "name": "New PAN card application",
+  "category": "pan-card-services",
+  "description": "Help with filling in and submitting a new PAN card application. Message us for the current charge and the documents to bring.",
+  "price": null,
+  "image": null,
+  "available": true,
+  "visible": true
+ },
+ {
+  "id": "pan-card-correction",
+  "name": "PAN card correction",
+  "category": "pan-card-services",
+  "description": "Help with correcting details on your PAN card, such as your name or date of birth.",
+  "price": null,
+  "image": null,
+  "available": true,
+  "visible": true
+ },
+ {
+  "id": "pan-card-update",
+  "name": "PAN card update",
+  "category": "pan-card-services",
+  "description": "Help with updating the details held against your PAN card.",
+  "price": null,
+  "image": null,
+  "available": true,
+  "visible": true
+ },
+ {
+  "id": "pan-card-help",
+  "name": "PAN card help",
+  "category": "pan-card-services",
+  "description": "Questions about your PAN card or an application already in progress? Ask us.",
+  "price": null,
+  "image": null,
+  "available": true,
+  "visible": true
+ }
+]

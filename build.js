@@ -16,12 +16,12 @@ const s = cleanSettings(read('settings.json'));
 if (s.errors.length) console.warn(`::warning::Shop details: ${s.errors.join(' ')}`);
 
 const art = new Set(fs.readdirSync('assets/art').map((f) => path.parse(f).name));
-const site = createSite({ art, products, services, categories, settings: s.value, base: (process.env.BASE_PATH || '').replace(/\/$/, ''), origin: (process.env.SITE_ORIGIN || 'http://localhost:4173').replace(/\/$/, '') });
+const site = createSite({ demo: !!process.env.DEMO, art, products, services, categories, settings: s.value, base: (process.env.BASE_PATH || '').replace(/\/$/, ''), origin: (process.env.SITE_ORIGIN || 'http://localhost:4173').replace(/\/$/, '') });
 fs.rmSync(out, { recursive: true, force: true });
 const write = (f, t) => { f = path.join(out, f); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); };
 for (const [p, html] of Object.entries(site.pages)) write(p + 'index.html', html);
 write('404.html', site.notFound); write('sitemap.xml', site.sitemap); write('robots.txt', site.robots); write('.nojekyll', '');
-fs.cpSync('assets', path.join(out, 'assets'), { recursive: true }); fs.cpSync('admin', path.join(out, 'admin'), { recursive: true });
+fs.cpSync('assets', path.join(out, 'assets'), { recursive: true }); if (!process.env.DEMO) fs.cpSync('admin', path.join(out, 'admin'), { recursive: true });
 fs.copyFileSync('admin/shared.js', path.join(out, 'assets/shared.js'));
 if (fs.existsSync(path.join(src, 'images'))) fs.cpSync(path.join(src, 'images'), path.join(out, 'images'), { recursive: true });
 write('assets/icon.svg', site.icon); if (fs.existsSync(path.join(src, 'data/version.json'))) write('data/version.json', fs.readFileSync(path.join(src, 'data/version.json')));
