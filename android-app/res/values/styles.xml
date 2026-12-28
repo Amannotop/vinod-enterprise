@@ -1,0 +1,1 @@
+<resources><color name="brand">#27348b</color><style name="App" parent="@android:style/Theme.Material.Light.NoActionBar"><item name="android:statusBarColor">#14183a</item><item name="android:navigationBarColor">#14183a</item><item name="android:colorAccent">#27348b</item></style></resources>
