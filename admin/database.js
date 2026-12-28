@@ -4,7 +4,7 @@ export class SaveError extends Error {}
 export class Database {
   constructor({ database, site, key }) { Object.assign(this, { url: database, site }); this.key = key; }
   async call(body) {
-    if (!this.url) throw new SaveError('The Google database has not been connected yet.');
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(this.url)) throw new SaveError('The Google database has not been connected yet.');
     let r;
     // Safe to repeat: a save that already went through comes back as a conflict, and the edit is applied again to the same entry.
     for (let n = 1; !r; n++) {
@@ -12,6 +12,13 @@ export class Database {
       catch { if (n >= 2) throw new SaveError('Google could not be reached. Check your internet connection and try again.'); await new Promise((s) => setTimeout(s, n * 1000)); }
     }
     if (r.error) throw Object.assign(new SaveError(r.error), { denied: !!r.denied });
+    if(r.data){
+      for(const rows of [r.data.products,r.data.services,r.data.categories])for(const x of rows){
+        if(!/^[a-z0-9][a-z0-9-]*$/.test(x.id))throw new SaveError('Invalid catalogue identifier.');
+      }
+      for(const c of r.data.categories)if(!/^[a-z]+$/.test(c.colour))throw new SaveError('Invalid category colour.');
+      if(r.data.settings.goatcounter&&!/^[a-z0-9-]+$/.test(r.data.settings.goatcounter))throw new SaveError('Invalid analytics configuration.');
+    }
     return r;
   }
   async load() { const r = await this.call({ action: 'load' }); this.last = r; return structuredClone(r.data); }
