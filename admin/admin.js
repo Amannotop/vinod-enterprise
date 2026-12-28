@@ -83,6 +83,12 @@ function products() {
   $('#find').oninput = (e) => { find = e.target.value; draw(); }; $('#inCat').onchange = (e) => { inCat = e.target.value; draw(); }; draw();
 }
 
+/** Holds the Save button while a photo is being prepared, so nothing can be saved without it. */
+async function whilePreparing(area, work) {
+  const save = $('.bar .main'), label = save.textContent, drop = $('.drop', area);
+  save.disabled = true; save.textContent = 'Preparing photo…'; if (drop) { drop.lastChild.textContent = 'Preparing photo…'; $('input', drop).disabled = true; }
+  try { await work(); } finally { save.disabled = false; save.textContent = label; }
+}
 /** Photo picker used by products, services and banners. */
 function photos(box, folder, name, list, max) {
   let uploads = [];
@@ -90,7 +96,7 @@ function photos(box, folder, name, list, max) {
     $$('[data-rm]', box).forEach((b) => (b.onclick = () => { const [p] = list.splice(+b.dataset.rm, 1); uploads = uploads.filter((u) => u.path !== p); dirty = true; draw(); }));
     $$('[data-first]', box).forEach((b) => (b.onclick = () => { list.unshift(...list.splice(+b.dataset.first, 1)); dirty = true; draw(); }));
     const d = $('.drop', box); if (d) { $('input', d).onchange = (e) => add(e.target.files); d.ondragover = (e) => { e.preventDefault(); d.classList.add('on'); }; d.ondragleave = () => d.classList.remove('on'); d.ondrop = (e) => { e.preventDefault(); add(e.dataTransfer.files); }; } };
-  async function add(files) { const chosen = [...files].slice(0, max - list.length); if (!chosen.length) return; box.setAttribute('aria-busy', 'true'); for (const f of chosen) try { const u = await prepare(f, folder, name()); previews.set(u.path, u.preview); list.push(u.path); uploads.push(u); dirty = true; } catch (e) { toast(e.message, true); } box.removeAttribute('aria-busy'); draw(); }
+  async function add(files) { const chosen = [...files].slice(0, max - list.length); if (!chosen.length) return; await whilePreparing(box, async () => { for (const f of chosen) try { const u = await prepare(f, folder, name()); previews.set(u.path, u.preview); list.push(u.path); uploads.push(u); dirty = true; } catch (e) { toast(e.message, true); } }); draw(); }
   draw(); return { list, files: () => uploads.flatMap((u) => u.files) };
 }
 const slugName = (f) => () => uniqueId(f.elements.name.value, []).slice(0, 40);
@@ -159,7 +165,7 @@ function banners() {
   const draw = () => {
     $('#bans').innerHTML = list.map((b, i) => `<div class="ban"><img src="${esc(img(b.image))}" alt="">${[['t', 'Heading, optional', b.title], ['x', 'Text, optional', b.text], ['l', 'Link when clicked, optional', b.link]].map(([n, l, v]) => `<div><label for="${n}${i}">${l}</label><input id="${n}${i}" name="${n}" value="${esc(v)}"></div>`).join('')}<div class="acts"><label class="chk"><input type="checkbox" name="a"${b.active ? ' checked' : ''}>Show on the website</label>${i ? `<button type="button" class="btn" data-u="${i}">Move up</button>` : ''}<button type="button" class="btn del" data-d="${i}">Remove</button></div></div>`).join('');
     $$('[data-u]').forEach((b) => (b.onclick = () => { read(); const i = +b.dataset.u; list.splice(i - 1, 0, ...list.splice(i, 1)); dirty = true; draw(); })); $$('[data-d]').forEach((b) => (b.onclick = () => { read(); list.splice(+b.dataset.d, 1); dirty = true; draw(); }));
-    const add = $('#add'); add.innerHTML = list.length < 10 ? '<label class="drop"><input type="file" accept="image/*">Choose a banner photo</label>' : ''; const inp = $('input', add); if (inp) inp.onchange = async () => { try { const u = await prepare(inp.files[0], 'banners', 'banner'); previews.set(u.path, u.preview); picked.push(u); read(); list.push({ image: u.path, title: '', text: '', link: '', active: true }); dirty = true; draw(); } catch (e) { toast(e.message, true); } };
+    const add = $('#add'); add.innerHTML = list.length < 10 ? '<label class="drop"><input type="file" accept="image/*">Choose a banner photo</label>' : ''; const inp = $('input', add); if (inp) inp.onchange = () => whilePreparing(add, async () => { try { const u = await prepare(inp.files[0], 'banners', 'banner'); previews.set(u.path, u.preview); picked.push(u); read(); list.push({ image: u.path, title: '', text: '', link: '', active: true }); dirty = true; } catch (e) { toast(e.message, true); } read(); draw(); });
   };
   draw(); form($('form'), () => { read(); const r = cleanSettings({ ...D.settings, banners: list }); if (r.errors.length) return errors(r.errors); save('Update banners', (d) => { d.settings.banners = r.value.banners; }, picked.filter((u) => list.some((b) => b.image === u.path)).flatMap((u) => u.files)); });
 }
