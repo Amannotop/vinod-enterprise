@@ -20,7 +20,7 @@ const catName = (id) => D.categories.find((c) => c.id === id)?.name || 'No categ
 async function save(_what, edit, uploads, after) {
   const main=$('main'); if(main.inert)return false;
   main.inert=true; $('.side').inert=true; toast('Saving to Google…');
-  try { const r=await repo.save(edit,uploads); D=r.data; dirty=false; statusText='Saved to Google'; toast('Saved to Google. Refresh the shop to see changes.'); if(after && location.hash!==after) location.hash=after; else route(); return true; }
+  try { const r=await repo.save(edit,uploads); D=r.data; dirty=false; synced('Saved'); toast('Saved to Google. Refresh the shop to see changes.'); if(after && location.hash!==after) location.hash=after; else route(); return true; }
   catch(e){if(e.denied){await vault.clear();login(e.message);return false}main.inert=false;$('.side').inert=false;toast(e.message,true);return false}
 }
 /* Sign in */
@@ -31,13 +31,17 @@ function login(error = '') {
 <details><summary>Lost your shop key?</summary><p>Open your Google Apps Script project, choose createShopKey and press Run. The new key appears in the execution log and the old one stops working.</p></details></div>`;
   $('form').onsubmit = async (e) => { e.preventDefault(); const b = $('.main'); b.disabled = true; b.textContent = 'Signing in…'; const key = $('#key').value.trim(); const remember=$("#remember")?.checked; try { await start(key); if(remember)await vault.set(key);else await vault.clear(); } catch (x) { login(x.message); } };
 }
-async function start(key) { const r = new Database({ ...config, key }), d = await r.load(); repo = r; D = d; route(); }
+async function start(key) { const r = new Database({ ...config, key }), d = await r.load(); repo = r; D = d; synced('Loaded'); route(); }
 
 /* Layout */
 const NAV = [['home', 'Home', 'home'], ['products', 'Products', 'bag'], ['services', 'Services', 'file'], ['categories', 'Categories', 'grid'], ['banners', 'Banners', 'image'], ['shop', 'Shop', 'gear']];
+function synced(action){statusText=action+' · '+new Date().toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'});}
+function connection(){const el=$('#network');if(el)el.textContent=(navigator.onLine?'Online':'Offline · changes not sent')+' · '+statusText}
+addEventListener('online',connection);addEventListener('offline',connection);
 function view(tab, html) {
-  app.innerHTML = `<div class="shell"><nav class="side" aria-label="Manager"><div class="brand"><img src="icon.svg" alt="">Vinod Enterprise</div>${NAV.map(([k, n, i]) => `<a href="#${k}"${k === tab ? ' aria-current="page"' : ''}>${icon(i)}<span>${n}</span></a>`).join('')}<div class="status end" role="status">${esc(statusText)}</div><a href="${siteUrl()}" target="_blank" rel="noopener">${icon('arrow')}View website</a><button type="button" class="out">${icon('close')}Sign out</button></nav><main tabindex="-1"><div class="mast"><strong>Vinod Enterprise <small>Manager</small></strong><button type="button" id="sync">Refresh</button></div>${html}</main></div>`;
-  $('#sync').onclick=async e=>{if(!leave())return;const btn=e.currentTarget;btn.disabled=true;btn.textContent='Loading…';const current=repo;try{const data=await current.load();if(current===repo&&btn.isConnected&&(!dirty||confirm('Replace unsaved edits with the latest catalogue?'))){D=data;route();toast('Latest catalogue loaded')}}catch(err){toast(err.message,true)}finally{btn.disabled=false;btn.textContent='Refresh'}};
+  app.innerHTML = `<div class="shell"><nav class="side" aria-label="Manager"><div class="brand"><img src="icon.svg" alt="">Vinod Enterprise</div>${NAV.map(([k, n, i]) => `<a href="#${k}"${k === tab ? ' aria-current="page"' : ''}>${icon(i)}<span>${n}</span></a>`).join('')}<div class="status end" role="status">${esc(statusText)}</div><a href="${siteUrl()}" target="_blank" rel="noopener">${icon('arrow')}View website</a><button type="button" class="out">${icon('close')}Sign out</button></nav><main tabindex="-1"><div class="mast"><strong>Vinod Enterprise <small>Manager</small></strong><button type="button" id="sync">Refresh</button></div><p id="network" role="status"></p>${html}</main></div>`;
+  connection();
+  $('#sync').onclick=async e=>{if(!leave())return;const btn=e.currentTarget;btn.disabled=true;btn.textContent='Loading…';const current=repo;try{const data=await current.load();if(current===repo&&btn.isConnected&&(!dirty||confirm('Replace unsaved edits with the latest catalogue?'))){D=data;synced('Refreshed');route();toast('Latest catalogue loaded')}}catch(err){toast(err.message,true)}finally{btn.disabled=false;btn.textContent='Refresh'}};
   $$('.out').forEach((b) => (b.onclick = async () => { if (leave()) { await vault.clear(); location.hash = ''; login(); } }));
   scrollTo(0, 0);
 }

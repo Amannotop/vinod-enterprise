@@ -90,10 +90,18 @@ if (grid || extra) {
   if (form) for (const s of $$('select', form)) if ([...s.options].some((o) => o.value === params.get(s.name))) s.value = params.get(s.name);
   const cards = grid ? $$(':scope > li', grid) : [], price = (c, none) => (c.dataset.price === '' ? none : Number(c.dataset.price));
   const sorts = { new: (a, b) => b.dataset.new.localeCompare(a.dataset.new), low: (a, b) => price(a, 1e9) - price(b, 1e9), high: (a, b) => price(b, -1) - price(a, -1), name: (a, b) => a.dataset.name.localeCompare(b.dataset.name) };
-  const run = () => {
+  const pager=document.createElement('nav');pager.className='pager';pager.setAttribute('aria-label','Product pages');grid?.after(pager);
+  const run = (page=1) => {
+    if(!Number.isInteger(page))page=1;
     const f = form ? Object.fromEntries(new FormData(form)) : {}; let n = 0;
     for (const c of cards) { c.hidden = !(hit(c) && (!f.brand||c.dataset.brand===f.brand)&&(!f.colour||c.dataset.colour===f.colour)&&(!f.min||price(c,-1)>=+f.min)&&(!f.max||price(c,Infinity)<=+f.max)&& (!f.cat || c.dataset.cat === f.cat) && (!f.sub || c.dataset.sub === f.sub) && (!f.stock || c.dataset.stock === f.stock)); if (!c.hidden) n++; }
     cards.sort(sorts[f.sort] || sorts.new); if(grid&&cards.some((c,i)=>grid.children[i]!==c))grid.append(...cards);
+    const matches=cards.filter(c=>!c.hidden),size=12,pages=Math.ceil(n/size);
+    matches.forEach((c,i)=>c.hidden=Math.floor(i/size)!==page-1);
+    pager.hidden=pages<2;
+    pager.innerHTML=`<button type="button" class="btn line" ${page===1?'disabled':''}>Previous</button><span aria-live="polite">${page} / ${pages}</span><button type="button" class="btn line" ${page>=pages?'disabled':''}>Next</button>`;
+    pager.firstChild.onclick=()=>turn(page-1);pager.lastChild.onclick=()=>turn(page+1);
+    function turn(i){run(i);grid.scrollIntoView({block:'start'});grid.querySelector('li:not([hidden]) h3 a')?.focus({preventScroll:true})}
     if (form) { $('[data-found]').textContent = `${n} product${n === 1 ? '' : 's'}`; form.hidden = !!q && !cards.some(hit); }
     const none = $('[data-none]'); if (none) none.hidden = !!(n || extras || (!q && !cards.length));
   };
