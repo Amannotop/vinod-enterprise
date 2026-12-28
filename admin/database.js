@@ -8,23 +8,25 @@ export class Database {
     let r;
     // Safe to repeat: a save that already went through comes back as a conflict, and the edit is applied again to the same entry.
     for (let n = 1; !r; n++) {
-      try { const res = await fetch(this.url, { method: 'POST', body: JSON.stringify({ ...body, key: this.key }), signal: AbortSignal.timeout(90000) }); if (!res.ok) throw new Error(); r = await res.json(); }
-      catch { if (n >= 4) throw new SaveError('Google could not be reached. Check your internet connection and try again.'); await new Promise((s) => setTimeout(s, n * 1000)); }
+      try { const res = await fetch(this.url, { method: 'POST', credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store', body: JSON.stringify({ ...body, key: this.key }), signal: AbortSignal.timeout(body.action==='load'?18000:90000) }); if (!res.ok) throw new Error(); r = await res.json(); }
+      catch { if (n >= 2) throw new SaveError('Google could not be reached. Check your internet connection and try again.'); await new Promise((s) => setTimeout(s, n * 1000)); }
     }
     if (r.error) throw Object.assign(new SaveError(r.error), { denied: !!r.denied });
     return r;
   }
   async load() { const r = await this.call({ action: 'load' }); this.last = r; return structuredClone(r.data); }
-  /** Applies `edit` to the newest data. Starts again if another device saved first. */
+  /** Use the loaded revision; refuse stale edits until refreshed. */
   async save(edit, uploads = []) {
-    for (let attempt = 1; ; attempt++) {
-      const data = await this.load(), before = this.last;
+    {
+      if(!this.last)await this.load();
+      const before=this.last, data=structuredClone(before.data);
       edit(data);
       const changes = Object.fromEntries(FILES.filter((f) => JSON.stringify(data[f]) !== JSON.stringify(before.data[f])).map((f) => [f, data[f]]));
       if (!Object.keys(changes).length) return before;
       const r = await this.call({ action: 'save', rev: before.rev, changes, uploads });
-      if (!r.conflict) return r;
-      if (attempt >= 4) throw new SaveError('Someone else is saving at the same time. Try again in a moment.');
+      if (!r.conflict) {this.last=structuredClone(r);return r;}
+      throw new SaveError('Catalogue changed on another device. Refresh before editing again.');
+
     }
   }
   /** True once the website has been rebuilt from this exact version of the data. */

@@ -6,9 +6,10 @@ import { esc, icon, money, hasSale, finalPrice, uniqueId, phoneDigits, COLOURS, 
 const app = document.getElementById('app'), $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 let repo, D, dirty = false, previews = new Map(), statusText = '', statusRun = 0;
 
-/* Access key: the desktop app keeps it encrypted by the computer; the web version forgets it when the tab closes. */
-const vault = window.desktop ?? { get: async () => sessionStorage.getItem('ve-key'), set: async (k) => sessionStorage.setItem('ve-key', k), clear: async () => sessionStorage.removeItem('ve-key') };
-
+// Web keys live in memory only. Native storage is opt-in.
+try { sessionStorage.removeItem('ve-key'); } catch {}
+const vault = window.desktop ?? { get:async()=>null, clear:async()=>{}, set:async()=>{} };
+if(window.top!==window.self)throw Error('Open the manager directly');
 let timer;
 function toast(m, bad) { const t = $('#toast'); t.textContent = m; t.className = bad ? 'on bad' : 'on'; clearTimeout(timer); timer = setTimeout(() => (t.className = ''), bad ? 7000 : 3500); }
 const siteUrl = () => config.site;
@@ -20,15 +21,15 @@ async function save(_what, edit, uploads, after) {
   const main=$('main'); if(main.inert)return false;
   main.inert=true; $('.side').inert=true; toast('Saving to Google…');
   try { const r=await repo.save(edit,uploads); D=r.data; dirty=false; statusText='Saved to Google'; toast('Saved to Google. Refresh the shop to see changes.'); if(after && location.hash!==after) location.hash=after; else route(); return true; }
-  catch(e){main.inert=false;$('.side').inert=false;toast(e.message,true);return false}
+  catch(e){if(e.denied){await vault.clear();login(e.message);return false}main.inert=false;$('.side').inert=false;toast(e.message,true);return false}
 }
 /* Sign in */
 function login(error = '') {
-  repo = null; D = null; statusRun++;
+  for(const url of previews.values())URL.revokeObjectURL(url);previews.clear();dirty=false;repo = null; D = null; statusRun++;
   app.innerHTML = `<div class="login"><div class="brand"><img src="icon.svg" alt="">Vinod Enterprise</div><h1>Shop manager</h1><p>Sign in to manage products, services and shop details.</p>
-<form class="f"><input type="text" name="username" value="Vinod Enterprise" autocomplete="username" hidden><div><label for="key">Shop key</label><input id="key" type="password" autocomplete="current-password" required spellcheck="false"></div><div class="err" role="alert" ${error ? '' : 'hidden'}>${esc(error)}</div><button class="btn main">Sign in</button></form>
+<form class="f"><input type="text" name="username" value="Vinod Enterprise" autocomplete="username" hidden><div><label for="key">Shop key</label><input id="key" type="password" autocomplete="current-password" required spellcheck="false"></div>${window.desktop?'<label class="chk"><input type="checkbox" id="remember">Remember on this private device</label>':''}<div class="err" role="alert" ${error ? '' : 'hidden'}>${esc(error)}</div><button class="btn main">Sign in</button></form>
 <details><summary>Lost your shop key?</summary><p>Open your Google Apps Script project, choose createShopKey and press Run. The new key appears in the execution log and the old one stops working.</p></details></div>`;
-  $('form').onsubmit = async (e) => { e.preventDefault(); const b = $('.main'); b.disabled = true; b.textContent = 'Signing in…'; const key = $('#key').value.trim(); try { await start(key); await vault.set(key); } catch (x) { login(x.message); } };
+  $('form').onsubmit = async (e) => { e.preventDefault(); const b = $('.main'); b.disabled = true; b.textContent = 'Signing in…'; const key = $('#key').value.trim(); const remember=$("#remember")?.checked; try { await start(key); if(remember)await vault.set(key);else await vault.clear(); } catch (x) { login(x.message); } };
 }
 async function start(key) { const r = new Database({ ...config, key }), d = await r.load(); repo = r; D = d; route(); }
 

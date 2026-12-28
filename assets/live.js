@@ -4,7 +4,7 @@ import {createSite} from '../lib/render.js';
 import {cleanCategory,cleanProduct,cleanService,cleanSettings,safeImage} from './shared.js';
 export async function refresh(){
  const base=document.documentElement.dataset.base;
- const get=async suffix=>(await fetch(config.database+suffix,{cache:'no-store',signal:AbortSignal.timeout(18000)})).json();
+ const get=async suffix=>(await fetch(config.database+suffix,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(18000)})).json();
  const cacheKey=`ve-catalogue:${base}:${revision}`;
  let cached,shown=revision,pending=false;
  try{cached=JSON.parse(localStorage.getItem(cacheKey))}catch{}
@@ -27,8 +27,8 @@ export async function refresh(){
  async function display({data,rev}){
  const clean=(rows,fn)=>rows.map(fn).filter(x=>!x.errors.length&&x.value.visible).map(x=>x.value);
  const categories=clean(data.categories,cleanCategory),products=clean(data.products,x=>cleanProduct(x,categories)),services=clean(data.services,x=>cleanService(x,categories)),settings=cleanSettings(data.settings).value;
- const site=createSite({base,origin:location.origin,art,products,services,categories,settings});
  let key=location.pathname.slice(base.length+1).replace(/index\.html$/,'');if(key&&!key.endsWith('/'))key+='/';
+ const site=createSite({only:key,base,origin:location.origin,art,products,services,categories,settings});
  const html=Object.hasOwn(site.pages,key)?site.pages[key]:site.notFound;
  const doc=new DOMParser().parseFromString(html,'text/html');
  if(document.querySelector('dialog[open]')||document.activeElement.matches('input,textarea,select')||document.querySelector('#qty')?.value>1)return;

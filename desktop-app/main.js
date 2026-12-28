@@ -14,8 +14,8 @@ function open() {
   win.loadURL(START);
 }
 const ours = (e) => e.senderFrame?.url.startsWith('app://manager/');
-ipcMain.handle('key:get', (e) => { try { return ours(e) && safeStorage.isEncryptionAvailable() ? safeStorage.decryptString(fs.readFileSync(keyFile())) : null; } catch { return null; } });
-ipcMain.handle('key:set', (e, k) => { if (ours(e) && typeof k === 'string' && safeStorage.isEncryptionAvailable()) fs.writeFileSync(keyFile(), safeStorage.encryptString(k), { mode: 0o600 }); });
+ipcMain.handle('key:get', (e) => { try { return ours(e) && safeStorage.isEncryptionAvailable() && (process.platform !== 'linux' || safeStorage.getSelectedStorageBackend() !== 'basic_text') ? safeStorage.decryptString(fs.readFileSync(keyFile())) : null; } catch { return null; } });
+ipcMain.handle('key:set', (e, k) => { if (ours(e) && typeof k === 'string' && safeStorage.isEncryptionAvailable() && (process.platform !== 'linux' || safeStorage.getSelectedStorageBackend() !== 'basic_text')) fs.writeFileSync(keyFile(), safeStorage.encryptString(k), { mode: 0o600 }); });
 ipcMain.handle('key:clear', (e) => { if (ours(e)) fs.rmSync(keyFile(), { force: true }); });
 
 app.whenReady().then(() => {

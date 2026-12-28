@@ -12,7 +12,11 @@ const b64 = async (blob) => { const a = new Uint8Array(await blob.arrayBuffer())
 export async function prepare(file, folder, name) {
   if (file.size > MAX) throw new Error(`${file.name} is larger than 20 MB. Choose a smaller photo.`);
   let bmp; try { bmp = await createImageBitmap(file); } catch { throw new Error(`${file.name} could not be opened. Use a JPG, PNG or WebP photo.`); }
-  const full = await render(bmp, folder === 'banners' ? 1800 : 1200), small = await render(bmp, 520); bmp.close();
+  let full,small;
+  try { if(bmp.width*bmp.height>64000000)throw Error('Choose a photo below 64 megapixels.');
+    full=await render(bmp,folder==='banners'?1800:1200);small=await render(bmp,520);
+    if(!full||!small)throw Error('Photo conversion failed. Please choose a different image.');
+  } finally {bmp.close()}
   const ext = full.type === 'image/webp' ? 'webp' : 'jpg', stem = `images/${folder}/${name}-${crypto.randomUUID().slice(0, 8)}`;
   return { path: `${stem}.${ext}`, preview: URL.createObjectURL(small), files: [{ path: `${stem}.${ext}`, base64: await b64(full) }, { path: `${stem}-s.${ext}`, base64: await b64(small) }] };
 }
