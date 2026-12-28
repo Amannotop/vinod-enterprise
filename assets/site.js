@@ -110,3 +110,11 @@ if (enq) enq.onsubmit = (e) => {
 const mode = $('#viewmode');
 if(mode && grid) mode.onclick=()=>{mode.textContent=grid.classList.toggle('listing')?'Grid view':'List view'};
 if(!import.meta.url.includes('?updated')&&!$('.demo'))import('./live.js').then(m=>m.refresh()).catch(()=>{});
+const phoneView=matchMedia('(max-width:600px)');
+if(form&&grid){
+ const toggle=document.createElement('button');toggle.type='button';toggle.className='filter-toggle btn line';toggle.textContent='Filters & sort';toggle.setAttribute('aria-expanded','false');form.prepend(toggle);
+ toggle.onclick=()=>toggle.setAttribute('aria-expanded',String(form.classList.toggle('expanded')));
+ form.addEventListener('change',()=>{const n=[...form.querySelectorAll('select')].filter(s=>s.selectedIndex>0).length;toggle.textContent='Filters & sort'+(n?` (${n})`:'')});
+ const layout=()=>{grid.classList.toggle('listing',!phoneView.matches);mode.textContent=phoneView.matches?'List view':'Grid view'};layout();phoneView.addEventListener('change',layout);
+}
+if(phoneView.matches){const input=document.querySelector('.subsearch input');if(input)input.placeholder='Search the shop'}
