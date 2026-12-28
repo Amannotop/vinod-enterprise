@@ -137,6 +137,16 @@
     ]
   },
   {
+    "id": "printing-and-documents",
+    "name": "Printing and Documents",
+    "kind": "service",
+    "icon": "print",
+    "colour": "blue",
+    "blurb": "Xerox, printing, passport photos, binding, lamination and cards.",
+    "visible": true,
+    "subs": []
+  },
+  {
     "id": "money-transfer",
     "name": "Money Transfer",
     "kind": "service",
@@ -153,6 +163,16 @@
     "icon": "card",
     "colour": "violet",
     "blurb": "Help with new PAN applications, corrections and updates.",
+    "visible": true,
+    "subs": []
+  },
+  {
+    "id": "voter-id-and-sim",
+    "name": "Voter ID and SIM Cards",
+    "kind": "service",
+    "icon": "card",
+    "colour": "coral",
+    "blurb": "Help with Voter ID and new Airtel or Jio SIM cards.",
     "visible": true,
     "subs": []
   }

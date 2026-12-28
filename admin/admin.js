@@ -39,10 +39,10 @@ function login(error = '') {
 async function start(key) { const r = new Database({ ...config, key }), d = await r.load(); repo = r; D = d; route(); }
 
 /* Layout */
-const NAV = [['home', 'Overview', 'home'], ['products', 'Products', 'bag'], ['services', 'Services', 'file'], ['categories', 'Categories', 'grid'], ['banners', 'Banners', 'image'], ['shop', 'Shop details', 'gear']];
+const NAV = [['home', 'Home', 'home'], ['products', 'Products', 'bag'], ['services', 'Services', 'file'], ['categories', 'Categories', 'grid'], ['banners', 'Banners', 'image'], ['shop', 'Shop', 'gear']];
 function view(tab, html) {
-  app.innerHTML = `<div class="shell"><nav class="side" aria-label="Manager"><div class="brand"><img src="icon.svg" alt="">Vinod Enterprise</div>${NAV.map(([k, n, i]) => `<a href="#${k}"${k === tab ? ' aria-current="page"' : ''}>${icon(i)}${n}</a>`).join('')}<div class="status end" role="status">${esc(statusText)}</div><a href="${siteUrl()}" target="_blank" rel="noopener">${icon('arrow')}View website</a><button type="button" id="out">${icon('close')}Sign out</button></nav><main tabindex="-1">${html}</main></div>`;
-  $('#out').onclick = async () => { if (leave()) { await vault.clear(); location.hash = ''; login(); } };
+  app.innerHTML = `<div class="shell"><nav class="side" aria-label="Manager"><div class="brand"><img src="icon.svg" alt="">Vinod Enterprise</div>${NAV.map(([k, n, i]) => `<a href="#${k}"${k === tab ? ' aria-current="page"' : ''}>${icon(i)}<span>${n}</span></a>`).join('')}<div class="status end" role="status">${esc(statusText)}</div><a href="${siteUrl()}" target="_blank" rel="noopener">${icon('arrow')}View website</a><button type="button" class="out">${icon('close')}Sign out</button></nav><main tabindex="-1">${html}</main></div>`;
+  $$('.out').forEach((b) => (b.onclick = async () => { if (leave()) { await vault.clear(); location.hash = ''; login(); } }));
   scrollTo(0, 0);
 }
 const leave = () => !dirty || confirm('You have changes that are not saved. Leave without saving?');
@@ -67,7 +67,8 @@ function home() {
 ${todo.length ? `<div class="note">Your website still needs ${todo.join(', ').replace(/, ([^,]*)$/, ' and $1')}. <a href="#shop">Add shop details</a></div>` : ''}
 <dl class="stats">${stat('Products', P.length)}${stat('Available', P.filter((p) => p.available).length)}${stat('Out of stock', P.filter((p) => !p.available).length)}${stat('On discount', P.filter(hasSale).length)}${stat('No price', P.filter((p) => p.price == null).length)}${stat('Services', D.services.filter((s) => s.visible).length)}</dl>
 <section class="sec"><h2>Website visitors</h2>${S.goatcounter ? `<dl class="stats" id="gc">${stat('Views this week', '…')}${stat('Views this month', '…')}${stat('WhatsApp clicks this month', '…')}</dl><a class="btn" href="https://${esc(S.goatcounter)}.goatcounter.com" target="_blank" rel="noopener">Open full report</a>` : '<p>Visitor counting is off. You can turn it on with a free GoatCounter account.</p><a class="btn" href="#shop">Set it up in Shop details</a>'}</section>
-<section class="sec"><h2>Latest products</h2>${P.length ? `<ul class="list">${[...P].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || '')).slice(0, 5).map(productRow).join('')}</ul>` : '<p>No products yet. Add your first one to start your catalogue.</p>'}</section>`);
+<section class="sec"><h2>Latest products</h2>${P.length ? `<ul class="list">${[...P].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || '')).slice(0, 5).map(productRow).join('')}</ul>` : '<p>No products yet. Add your first one to start your catalogue.</p>'}</section>
+<div class="acts phone"><a class="btn" href="${siteUrl()}" target="_blank" rel="noopener">View website</a><button type="button" class="btn out">Sign out</button></div>`);
   rowEvents();
   if (S.goatcounter) { const get = (p, s) => fetch(`https://${S.goatcounter}.goatcounter.com/counter/${p}.json?start=${s}`).then((r) => (r.status === 404 ? { count: '0' } : r.ok ? r.json() : Promise.reject())).then((j) => j.count).catch(() => 'n/a');
     Promise.all([get('TOTAL', 'week'), get('TOTAL', 'month'), get('whatsapp-click', 'month')]).then((v) => $$('#gc dd').forEach((d, i) => (d.textContent = v[i]))); }

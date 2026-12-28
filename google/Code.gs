@@ -25,6 +25,137 @@ function createShopKey() {
   console.log('Your shop key (save it somewhere private): ' + key);
 }
 
+/**
+ * Run once from the editor: adds the services that are missing and shows the hidden cash withdrawal service.
+ * Anything already in the catalogue is left exactly as it is, so running it twice adds nothing twice.
+ */
+function addServices() {
+  const lock = LockService.getScriptLock(); lock.waitLock(25000);
+  try {
+    const all = readAll_(), added = [], same = (a, b) => a.id === b.id || a.name.trim().toLowerCase() === b.name.trim().toLowerCase();
+    NEW_CATEGORIES.forEach((c) => { if (!all.categories.some((x) => same(x, c))) { const at = all.categories.findIndex((x) => x.kind === 'service'); if (c.id === 'printing-and-documents' && at >= 0) all.categories.splice(at, 0, c); else all.categories.push(c); added.push(c.name + ' (category)'); } });
+    NEW_SERVICES.forEach((s) => { if (!all.services.some((x) => same(x, s))) { all.services.push(s); added.push(s.name); } });
+    const cash = all.services.find((s) => s.id === 'cash-withdrawal');
+    if (cash && !cash.visible) { cash.visible = true; cash.name = 'ATM cash withdrawal'; cash.description = 'Withdraw cash from your bank account at the shop. Message us first to check that it is available.'; added.push(cash.name + ' (now visible)'); }
+    if (added.length) { writeTab_('categories', all.categories); writeTab_('services', all.services); SpreadsheetApp.flush(); }
+    console.log(added.length ? 'Added: ' + added.join(', ') : 'Nothing to add. All services are already there.');
+  } finally { lock.releaseLock(); }
+}
+const NEW_CATEGORIES = [
+  {
+    "id": "printing-and-documents",
+    "name": "Printing and Documents",
+    "kind": "service",
+    "icon": "print",
+    "colour": "blue",
+    "blurb": "Xerox, printing, passport photos, binding, lamination and cards.",
+    "visible": true,
+    "subs": []
+  },
+  {
+    "id": "voter-id-and-sim",
+    "name": "Voter ID and SIM Cards",
+    "kind": "service",
+    "icon": "card",
+    "colour": "coral",
+    "blurb": "Help with Voter ID and new Airtel or Jio SIM cards.",
+    "visible": true,
+    "subs": []
+  }
+];
+const NEW_SERVICES = [
+  {
+    "id": "xerox-and-photocopy",
+    "name": "Xerox and photocopy",
+    "category": "printing-and-documents",
+    "description": "Photocopies of documents, notes and forms. Tell us how many pages you have.",
+    "price": null,
+    "image": null,
+    "available": true,
+    "visible": true
+  },
+  {
+    "id": "general-printing",
+    "name": "General printing",
+    "category": "printing-and-documents",
+    "description": "Print documents, forms and assignments. Ask us how to send your file.",
+    "price": null,
+    "image": null,
+    "available": true,
+    "visible": true
+  },
+  {
+    "id": "passport-size-photos",
+    "name": "Passport-size photos",
+    "category": "printing-and-documents",
+    "description": "Have your photo taken and printed in passport size for forms and ID applications.",
+    "price": null,
+    "image": null,
+    "available": true,
+    "visible": true
+  },
+  {
+    "id": "pvc-card-printing",
+    "name": "PVC card printing",
+    "category": "printing-and-documents",
+    "description": "Get a card printed on strong, wallet-size plastic. Ask us which cards we can print.",
+    "price": null,
+    "image": null,
+    "available": true,
+    "visible": true
+  },
+  {
+    "id": "spiral-binding",
+    "name": "Spiral binding",
+    "category": "printing-and-documents",
+    "description": "Bind projects, reports and notes into a neat book that opens flat.",
+    "price": null,
+    "image": null,
+    "available": true,
+    "visible": true
+  },
+  {
+    "id": "document-lamination",
+    "name": "Document lamination",
+    "category": "printing-and-documents",
+    "description": "Protect certificates, cards and papers from water and tearing.",
+    "price": null,
+    "image": null,
+    "available": true,
+    "visible": true
+  },
+  {
+    "id": "birthday-card-design",
+    "name": "Birthday card design and printing",
+    "category": "printing-and-documents",
+    "description": "Birthday cards designed with your photo, name and message, then printed.",
+    "price": null,
+    "image": null,
+    "available": true,
+    "visible": true
+  },
+  {
+    "id": "voter-id-application-and-printing",
+    "name": "Voter ID application and printing",
+    "category": "voter-id-and-sim",
+    "description": "Help with applying for a Voter ID and printing it. Ask us which documents to bring.",
+    "price": null,
+    "image": null,
+    "available": true,
+    "visible": true
+  },
+  {
+    "id": "new-sim-card",
+    "name": "New SIM card, Airtel and Jio",
+    "category": "voter-id-and-sim",
+    "description": "Apply for a new Airtel or Jio SIM. Bring your original ID proof with you.",
+    "price": null,
+    "image": null,
+    "available": true,
+    "visible": true
+  }
+];
+
 function hash_(text) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, text, Utilities.Charset.UTF_8)); }
 function reply_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function sheet_(name) { const book = SpreadsheetApp.openById(props_().getProperty('sheet')); return book.getSheetByName(name) || book.insertSheet(name); }

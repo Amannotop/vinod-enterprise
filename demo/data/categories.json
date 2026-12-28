@@ -1,159 +1,179 @@
 [
- {
-  "id": "mobile-accessories",
-  "name": "Mobile Accessories",
-  "kind": "product",
-  "icon": "phone",
-  "colour": "blue",
-  "blurb": "Covers, chargers, cables, audio and storage for your phone.",
-  "visible": true,
-  "subs": [
-   {
-    "id": "mobile-covers-and-back-cases",
-    "name": "Mobile covers and back cases"
-   },
-   {
-    "id": "tempered-glass-and-screen-protectors",
-    "name": "Tempered glass and screen protectors"
-   },
-   {
-    "id": "mobile-chargers-and-adapters",
-    "name": "Mobile chargers and adapters"
-   },
-   {
-    "id": "usb-cables-and-data-cables",
-    "name": "USB cables and data cables"
-   },
-   {
-    "id": "earphones-and-headphones",
-    "name": "Earphones and headphones"
-   },
-   {
-    "id": "bluetooth-speakers",
-    "name": "Bluetooth speakers"
-   },
-   {
-    "id": "power-banks",
-    "name": "Power banks"
-   },
-   {
-    "id": "memory-cards-and-usb-drives",
-    "name": "Memory cards and USB drives"
-   },
-   {
-    "id": "mobile-stands-and-holders",
-    "name": "Mobile stands and holders"
-   },
-   {
-    "id": "smartwatch-accessories",
-    "name": "Smartwatch accessories"
-   },
-   {
-    "id": "otg-connectors",
-    "name": "OTG connectors"
-   },
-   {
-    "id": "other-mobile-accessories",
-    "name": "Other mobile accessories"
-   }
-  ]
- },
- {
-  "id": "photo-frames-and-printing",
-  "name": "Photo Frames and Printing",
-  "kind": "product",
-  "icon": "frame",
-  "colour": "coral",
-  "blurb": "Zero photo frames, custom frames, photo prints and personalised gifts.",
-  "visible": true,
-  "subs": [
-   {
-    "id": "zero-photo-frames",
-    "name": "Zero photo frames"
-   },
-   {
-    "id": "custom-photo-frames",
-    "name": "Custom photo frames"
-   },
-   {
-    "id": "personalised-photo-gifts",
-    "name": "Personalised photo gifts"
-   },
-   {
-    "id": "photo-printing",
-    "name": "Photo printing"
-   },
-   {
-    "id": "customised-picture-frames",
-    "name": "Customised picture frames"
-   },
-   {
-    "id": "frame-sizes-and-designs",
-    "name": "Frame sizes and designs"
-   }
-  ]
- },
- {
-  "id": "stationery",
-  "name": "Stationery",
-  "kind": "product",
-  "icon": "notebook",
-  "colour": "gold",
-  "blurb": "Everyday supplies for school, office and craft work.",
-  "visible": true,
-  "subs": [
-   {
-    "id": "notebooks-and-registers",
-    "name": "Notebooks and registers"
-   },
-   {
-    "id": "pens-pencils-and-erasers",
-    "name": "Pens, pencils and erasers"
-   },
-   {
-    "id": "files-and-folders",
-    "name": "Files and folders"
-   },
-   {
-    "id": "school-stationery",
-    "name": "School stationery"
-   },
-   {
-    "id": "office-stationery",
-    "name": "Office stationery"
-   },
-   {
-    "id": "art-and-craft-supplies",
-    "name": "Art and craft supplies"
-   },
-   {
-    "id": "printing-and-photocopying-supplies",
-    "name": "Printing and photocopying supplies"
-   },
-   {
-    "id": "other-stationery-products",
-    "name": "Other stationery products"
-   }
-  ]
- },
- {
-  "id": "money-transfer",
-  "name": "Money Transfer",
-  "kind": "service",
-  "icon": "rupee",
-  "colour": "green",
-  "blurb": "Help with sending money and other financial services.",
-  "visible": true,
-  "subs": []
- },
- {
-  "id": "pan-card-services",
-  "name": "PAN Card Services",
-  "kind": "service",
-  "icon": "card",
-  "colour": "violet",
-  "blurb": "Help with new PAN applications, corrections and updates.",
-  "visible": true,
-  "subs": []
- }
+  {
+    "id": "mobile-accessories",
+    "name": "Mobile Accessories",
+    "kind": "product",
+    "icon": "phone",
+    "colour": "blue",
+    "blurb": "Covers, chargers, cables, audio and storage for your phone.",
+    "visible": true,
+    "subs": [
+      {
+        "id": "mobile-covers-and-back-cases",
+        "name": "Mobile covers and back cases"
+      },
+      {
+        "id": "tempered-glass-and-screen-protectors",
+        "name": "Tempered glass and screen protectors"
+      },
+      {
+        "id": "mobile-chargers-and-adapters",
+        "name": "Mobile chargers and adapters"
+      },
+      {
+        "id": "usb-cables-and-data-cables",
+        "name": "USB cables and data cables"
+      },
+      {
+        "id": "earphones-and-headphones",
+        "name": "Earphones and headphones"
+      },
+      {
+        "id": "bluetooth-speakers",
+        "name": "Bluetooth speakers"
+      },
+      {
+        "id": "power-banks",
+        "name": "Power banks"
+      },
+      {
+        "id": "memory-cards-and-usb-drives",
+        "name": "Memory cards and USB drives"
+      },
+      {
+        "id": "mobile-stands-and-holders",
+        "name": "Mobile stands and holders"
+      },
+      {
+        "id": "smartwatch-accessories",
+        "name": "Smartwatch accessories"
+      },
+      {
+        "id": "otg-connectors",
+        "name": "OTG connectors"
+      },
+      {
+        "id": "other-mobile-accessories",
+        "name": "Other mobile accessories"
+      }
+    ]
+  },
+  {
+    "id": "photo-frames-and-printing",
+    "name": "Photo Frames and Printing",
+    "kind": "product",
+    "icon": "frame",
+    "colour": "coral",
+    "blurb": "Zero photo frames, custom frames, photo prints and personalised gifts.",
+    "visible": true,
+    "subs": [
+      {
+        "id": "zero-photo-frames",
+        "name": "Zero photo frames"
+      },
+      {
+        "id": "custom-photo-frames",
+        "name": "Custom photo frames"
+      },
+      {
+        "id": "personalised-photo-gifts",
+        "name": "Personalised photo gifts"
+      },
+      {
+        "id": "photo-printing",
+        "name": "Photo printing"
+      },
+      {
+        "id": "customised-picture-frames",
+        "name": "Customised picture frames"
+      },
+      {
+        "id": "frame-sizes-and-designs",
+        "name": "Frame sizes and designs"
+      }
+    ]
+  },
+  {
+    "id": "stationery",
+    "name": "Stationery",
+    "kind": "product",
+    "icon": "notebook",
+    "colour": "gold",
+    "blurb": "Everyday supplies for school, office and craft work.",
+    "visible": true,
+    "subs": [
+      {
+        "id": "notebooks-and-registers",
+        "name": "Notebooks and registers"
+      },
+      {
+        "id": "pens-pencils-and-erasers",
+        "name": "Pens, pencils and erasers"
+      },
+      {
+        "id": "files-and-folders",
+        "name": "Files and folders"
+      },
+      {
+        "id": "school-stationery",
+        "name": "School stationery"
+      },
+      {
+        "id": "office-stationery",
+        "name": "Office stationery"
+      },
+      {
+        "id": "art-and-craft-supplies",
+        "name": "Art and craft supplies"
+      },
+      {
+        "id": "printing-and-photocopying-supplies",
+        "name": "Printing and photocopying supplies"
+      },
+      {
+        "id": "other-stationery-products",
+        "name": "Other stationery products"
+      }
+    ]
+  },
+  {
+    "id": "printing-and-documents",
+    "name": "Printing and Documents",
+    "kind": "service",
+    "icon": "print",
+    "colour": "blue",
+    "blurb": "Xerox, printing, passport photos, binding, lamination and cards.",
+    "visible": true,
+    "subs": []
+  },
+  {
+    "id": "money-transfer",
+    "name": "Money Transfer",
+    "kind": "service",
+    "icon": "rupee",
+    "colour": "green",
+    "blurb": "Help with sending money and other financial services.",
+    "visible": true,
+    "subs": []
+  },
+  {
+    "id": "pan-card-services",
+    "name": "PAN Card Services",
+    "kind": "service",
+    "icon": "card",
+    "colour": "violet",
+    "blurb": "Help with new PAN applications, corrections and updates.",
+    "visible": true,
+    "subs": []
+  },
+  {
+    "id": "voter-id-and-sim",
+    "name": "Voter ID and SIM Cards",
+    "kind": "service",
+    "icon": "card",
+    "colour": "coral",
+    "blurb": "Help with Voter ID and new Airtel or Jio SIM cards.",
+    "visible": true,
+    "subs": []
+  }
 ]

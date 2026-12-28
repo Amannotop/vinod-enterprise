@@ -1,5 +1,75 @@
 [
   {
+    "id": "xerox-and-photocopy",
+    "name": "Xerox and photocopy",
+    "category": "printing-and-documents",
+    "description": "Photocopies of documents, notes and forms. Tell us how many pages you have.",
+    "price": null,
+    "image": null,
+    "available": true,
+    "visible": true
+  },
+  {
+    "id": "general-printing",
+    "name": "General printing",
+    "category": "printing-and-documents",
+    "description": "Print documents, forms and assignments. Ask us how to send your file.",
+    "price": null,
+    "image": null,
+    "available": true,
+    "visible": true
+  },
+  {
+    "id": "passport-size-photos",
+    "name": "Passport-size photos",
+    "category": "printing-and-documents",
+    "description": "Have your photo taken and printed in passport size for forms and ID applications.",
+    "price": null,
+    "image": null,
+    "available": true,
+    "visible": true
+  },
+  {
+    "id": "pvc-card-printing",
+    "name": "PVC card printing",
+    "category": "printing-and-documents",
+    "description": "Get a card printed on strong, wallet-size plastic. Ask us which cards we can print.",
+    "price": null,
+    "image": null,
+    "available": true,
+    "visible": true
+  },
+  {
+    "id": "spiral-binding",
+    "name": "Spiral binding",
+    "category": "printing-and-documents",
+    "description": "Bind projects, reports and notes into a neat book that opens flat.",
+    "price": null,
+    "image": null,
+    "available": true,
+    "visible": true
+  },
+  {
+    "id": "document-lamination",
+    "name": "Document lamination",
+    "category": "printing-and-documents",
+    "description": "Protect certificates, cards and papers from water and tearing.",
+    "price": null,
+    "image": null,
+    "available": true,
+    "visible": true
+  },
+  {
+    "id": "birthday-card-design",
+    "name": "Birthday card design and printing",
+    "category": "printing-and-documents",
+    "description": "Birthday cards designed with your photo, name and message, then printed.",
+    "price": null,
+    "image": null,
+    "available": true,
+    "visible": true
+  },
+  {
     "id": "domestic-money-transfer",
     "name": "Domestic money transfer",
     "category": "money-transfer",
@@ -21,13 +91,13 @@
   },
   {
     "id": "cash-withdrawal",
-    "name": "Cash withdrawal",
+    "name": "ATM cash withdrawal",
     "category": "money-transfer",
-    "description": "Cash withdrawal at the shop. Message us before you visit to check it is available.",
+    "description": "Withdraw cash from your bank account at the shop. Message us first to check that it is available.",
     "price": null,
     "image": null,
     "available": true,
-    "visible": false
+    "visible": true
   },
   {
     "id": "other-financial-services",
@@ -74,6 +144,26 @@
     "name": "PAN card help",
     "category": "pan-card-services",
     "description": "Questions about your PAN card or an application already in progress? Ask us.",
+    "price": null,
+    "image": null,
+    "available": true,
+    "visible": true
+  },
+  {
+    "id": "voter-id-application-and-printing",
+    "name": "Voter ID application and printing",
+    "category": "voter-id-and-sim",
+    "description": "Help with applying for a Voter ID and printing it. Ask us which documents to bring.",
+    "price": null,
+    "image": null,
+    "available": true,
+    "visible": true
+  },
+  {
+    "id": "new-sim-card",
+    "name": "New SIM card, Airtel and Jio",
+    "category": "voter-id-and-sim",
+    "description": "Apply for a new Airtel or Jio SIM. Bring your original ID proof with you.",
     "price": null,
     "image": null,
     "available": true,

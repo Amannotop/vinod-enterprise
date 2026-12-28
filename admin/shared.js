@@ -15,7 +15,24 @@ const P = {
   file: '<path d="M6 2.5h8l4.5 4.5v14.5H6z"/><path d="M14 2.5V7h4.5M9 12h6M9 16h6"/>',
   star: '<path d="m12 3 2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z"/>'
 };
-export const CATEGORY_ICONS = Object.keys(P);
+Object.assign(P, {
+  copy: '<rect x="8" y="8" width="12" height="13" rx="1.5"/><path d="M16 8V4.500A1.5 1.5 0 0 0 14.5 3h-9A1.5 1.5 0 0 0 4 4.500v10A1.5 1.5 0 0 0 5.5 16H8M11.5 12.500h5M11.5 16.500h5"/>',
+  person: '<rect x="4" y="3" width="16" height="18" rx="1.5"/><circle cx="12" cy="10" r="3"/><path d="M6.5 21c.5-6 10.5-6 11 0"/>',
+  spiral: '<path d="M7 3h12v18H7z"/><path d="M4.5 6h4M4.5 10h4M4.5 14h4M4.5 18h4M12 8h4M12 12h4"/>',
+  laminate: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 7h10v10H7zM10 10.500h4M10 13.500h4"/>',
+  cake: '<path d="M4 12.500A1.5 1.5 0 0 1 5.5 11h13a1.5 1.5 0 0 1 1.5 1.500V20H4z"/><path d="M4 15.500c2.7 2.2 5.3 2.2 8 0 2.7 2.2 5.3 2.2 8 0M12 11V7.500M12 4.800v.1"/><path d="M12 3c1.5 1.7 1.5 3 0 3s-1.5-1.3 0-3z"/>',
+  vote: '<path d="M4 12h16v9H4zM8 12V3h8v9M2.5 12h19"/><path d="m10 7.5 1.5 1.500L14.5 6"/>',
+  sim: '<path d="M6 3h8l4.5 4.500V21H6z"/><path d="M9 12h6.500v6H9zM12.2 12v6M9 15h6.5"/>',
+  cash: '<rect x="2.5" y="6" width="19" height="12" rx="1.5"/><circle cx="12" cy="12" r="3"/><path d="M6 9.500v5M18 9.500v5"/>',
+  send: '<path d="M4 9h15M15 5l4 4-4 4M20 16H5M9 12.5 5 16l4 3.5"/>',
+  edit: '<path d="M4 20l1-4.500L16 4.5 19.5 8 8.5 19zM13.5 7 17 10.5"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.500c0-3.5 5-3.3 5-.3 0 2-2.5 2.2-2.5 4.300M12 16.800v.1"/>'
+});
+/** A service gets its icon from its name, so new services look right without choosing one. */
+const SERVICE_ICONS = [[/xerox|photocop/i, 'copy'], [/passport|photo/i, 'person'], [/pvc|smart card|aadhaar/i, 'card'], [/bind/i, 'spiral'], [/laminat/i, 'laminate'], [/birthday|invitation|greeting/i, 'cake'], [/voter|election/i, 'vote'], [/\bsim\b|recharge/i, 'sim'], [/cash|atm|withdraw/i, 'cash'], [/correct|update|change/i, 'edit'], [/help|assist|other/i, 'help'], [/transfer|remit/i, 'send'], [/print/i, 'print'], [/pan card|card/i, 'card'], [/form|application/i, 'file']];
+export const serviceIcon = (s, category) => (SERVICE_ICONS.find(([re]) => re.test(s.name)) || [0, category?.icon || 'file'])[1];
+const CATEGORY_CHOICES = ['phone', 'frame', 'notebook', 'rupee', 'card', 'box', 'print', 'gift', 'bag', 'tool', 'file', 'star', 'sim', 'cake', 'person'];
+export const CATEGORY_ICONS = CATEGORY_CHOICES;
 const UI = {
   search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5.5 5.5"/>',
   list: '<path d="M4 4h2l2 11h10l2-8H7"/><circle cx="9.5" cy="19.5" r="1.2"/><circle cx="16.5" cy="19.5" r="1.2"/>',

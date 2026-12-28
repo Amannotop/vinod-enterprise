@@ -7,8 +7,16 @@ const toast = (m) => { const t = $('.toast'); t.textContent = m; t.classList.add
 const qtyOf = (v) => Math.min(999, Math.max(1, Math.floor(Number(v)) || 1));
 
 const menu = $('.menu');
-menu.onclick = () => menu.setAttribute('aria-expanded', $('#nav').classList.toggle('open'));
+const setMenu = (open) => { $('#nav').classList.toggle('open', open); menu.setAttribute('aria-expanded', open); $('span', menu).textContent = open ? 'Close' : 'Menu'; };
+menu.onclick = () => setMenu(!$('#nav').classList.contains('open'));
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#nav').classList.contains('open')) { setMenu(false); menu.focus(); } });
+document.addEventListener('click', (e) => { if (!e.target.closest('.top')) setMenu(false); });
 document.addEventListener('click', (e) => { if (e.target.closest('[data-track]')) track(); });
+
+/* The floating chat button steps aside whenever it could cover search, ordering or another WhatsApp button. */
+const float = $('.float'), busy = new Set();
+const watcher = new IntersectionObserver((list) => { for (const e of list) busy[e.isIntersecting ? 'add' : 'delete'](e.target); float.classList.toggle('away', busy.size > 0); });
+$$('.hero .search, .buy, .enq, .form, .controls' + (matchMedia('(max-width:600px)').matches ? ', .cards, .ranges' : '')).forEach((e) => watcher.observe(e));
 
 /* Order list. Only ids and quantities are saved, so names, prices and stock are always current. */
 const KEY = `ve-list:${root.base}`;
