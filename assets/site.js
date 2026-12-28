@@ -107,3 +107,5 @@ if (enq) enq.onsubmit = (e) => {
   if (!f.name.trim() || !f.message.trim()) return toast('Please add your name and a message.');
   goWhatsApp(`Hello ${root.shop},\n\nMy name is ${f.name.trim()}.\nAbout: ${f.topic}\n\n${f.message.trim()}\n\nThank you!`);
 };
+const mode = $('#viewmode');
+if(mode && grid) mode.onclick=()=>{mode.textContent=grid.classList.toggle('listing')?'Grid view':'List view'};
