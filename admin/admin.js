@@ -1,5 +1,5 @@
 import config from './config.js';
-import { Repo } from './github.js';
+import { Database } from './database.js';
 import { prepare } from './images.js';
 import { esc, icon, money, hasSale, finalPrice, uniqueId, phoneDigits, COLOURS, CATEGORY_ICONS, cleanProduct, cleanService, cleanCategory, cleanSettings } from './shared.js';
 
@@ -11,33 +11,32 @@ const vault = window.desktop ?? { get: async () => sessionStorage.getItem('ve-ke
 
 let timer;
 function toast(m, bad) { const t = $('#toast'); t.textContent = m; t.className = bad ? 'on bad' : 'on'; clearTimeout(timer); timer = setTimeout(() => (t.className = ''), bad ? 7000 : 3500); }
-const siteUrl = () => (repo.repo.toLowerCase() === `${repo.owner}.github.io`.toLowerCase() ? `https://${repo.owner}.github.io/` : `https://${repo.owner}.github.io/${repo.repo}/`).toLowerCase();
+const siteUrl = () => config.site;
 const img = (path) => previews.get(path) || repo.imageUrl(path);
 const catName = (id) => D.categories.find((c) => c.id === id)?.name || 'No category';
 
 /* Saving */
-async function save(message, edit, uploads, after) {
+async function save(_what, edit, uploads, after) {
   const buttons = $$('main button'); buttons.forEach((b) => (b.disabled = true));
-  try { const r = await repo.save(message, edit, uploads); D = r.data; dirty = false; toast('Saved. Your website will update in a minute or two.'); watch(r.sha); after ? (location.hash === after ? route() : (location.hash = after)) : route(); return true; }
+  try { const r = await repo.save(edit, uploads); D = r.data; dirty = false; toast(r.started ? 'Saved. Your website will update in a few minutes.' : 'Saved. Your website will update at its next check.'); watch(r.rev); after ? (location.hash === after ? route() : (location.hash = after)) : route(); return true; }
   catch (e) { toast(e.message, true); buttons.forEach((b) => (b.disabled = false)); return false; }
 }
 function setStatus(t) { statusText = t; const s = $('.status'); if (s) s.textContent = t; }
-async function watch(sha) {
-  const run = ++statusRun; setStatus('Updating website…');
-  for (let i = 0; i < 40; i++) { await new Promise((r) => setTimeout(r, 6000)); if (run !== statusRun) return; const s = await repo.published(sha); if (run !== statusRun) return;
-    if (s === 'live') return setStatus('Website is up to date'); if (s === 'failed') { setStatus('Website did not update'); return toast('Your change is saved, but the website did not update. Check the Actions tab on GitHub.', true); } if (s === 'unknown') return setStatus('Saved'); }
-  setStatus('Saved. Still updating.');
+async function watch(rev) {
+  const run = ++statusRun; setStatus('Saved. Website updating…');
+  for (let i = 0; i < 240; i++) { await new Promise((r) => setTimeout(r, 15000)); if (run !== statusRun) return; if (await repo.isLive(rev)) { if (run === statusRun) setStatus('Website is up to date'); return; } }
+  setStatus('Saved. Website not updated yet.');
 }
 
 /* Sign in */
 function login(error = '') {
   repo = null; D = null; statusRun++;
   app.innerHTML = `<div class="login"><div class="brand"><img src="icon.svg" alt="">Vinod Enterprise</div><h1>Sign in to manage your shop</h1><p>Changes you make here appear on your website.</p>
-<form class="f"><input type="text" name="username" value="${esc(`${config.owner}/${config.repo}`)}" autocomplete="username" hidden><div><label for="key">GitHub access key</label><input id="key" type="password" autocomplete="current-password" required spellcheck="false"></div><div class="err" role="alert" ${error ? '' : 'hidden'}>${esc(error)}</div><button class="btn main">Sign in</button></form>
-<details><summary>How to get an access key</summary><ol><li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub’s new token page</a> and sign in as ${esc(config.owner)}.</li><li>Give it a name and choose how long it should last.</li><li>Under Repository access, pick “Only select repositories” and choose <b>${esc(config.repo)}</b>.</li><li>Under Permissions, set <b>Contents</b> to “Read and write” and <b>Actions</b> to “Read-only”.</li><li>Generate the token, copy it and paste it above.</li></ol><p>Keep the key private. Anyone who has it can change your website.</p></details></div>`;
+<form class="f"><input type="text" name="username" value="Vinod Enterprise" autocomplete="username" hidden><div><label for="key">Shop key</label><input id="key" type="password" autocomplete="current-password" required spellcheck="false"></div><div class="err" role="alert" ${error ? '' : 'hidden'}>${esc(error)}</div><button class="btn main">Sign in</button></form>
+<details><summary>Lost your shop key?</summary><p>Open your Google Apps Script project, choose createShopKey and press Run. The new key appears in the execution log and the old one stops working.</p></details></div>`;
   $('form').onsubmit = async (e) => { e.preventDefault(); const b = $('.main'); b.disabled = true; b.textContent = 'Signing in…'; const key = $('#key').value.trim(); try { await start(key); await vault.set(key); } catch (x) { login(x.message); } };
 }
-async function start(token) { const r = new Repo({ ...config, token }); await r.signIn(); const d = await r.load(); repo = r; D = d; route(); }
+async function start(key) { const r = new Database({ ...config, key }), d = await r.load(); repo = r; D = d; route(); }
 
 /* Layout */
 const NAV = [['home', 'Overview', 'home'], ['products', 'Products', 'bag'], ['services', 'Services', 'file'], ['categories', 'Categories', 'grid'], ['banners', 'Banners', 'image'], ['shop', 'Shop details', 'gear']];
@@ -54,6 +53,10 @@ const options = (l, v) => l.map((c) => `<option value="${esc(c.id)}"${c.id === v
 const vals = (f) => Object.fromEntries(new FormData(f));
 const priceText = (p) => (finalPrice(p) == null ? 'No price' : `${money(finalPrice(p))}${hasSale(p) ? ` <s>${money(p.price)}</s>` : ''}`);
 const form = (f, submit) => { f.addEventListener('input', () => { dirty = true; $('.err', f).hidden = true; }); f.onsubmit = (e) => { e.preventDefault(); submit(vals(f)); }; };
+/** Id for a new entry. If a dropped connection makes a save repeat, the entry already saved is found and reused, not added twice. */
+const same = (a, b) => JSON.stringify({ ...a, id: '' }) === JSON.stringify({ ...b, id: '' });
+const newId = (list, v, clean) => list.find((x) => same(clean(x), clean({ ...v, id: 'new' })))?.id || uniqueId(v.name, list.map((x) => x.id));
+const withId = (list, v, old, clean) => ({ ...v, id: old?.id || newId(list, v, clean) });
 const upsert = (list, v) => { const i = list.findIndex((x) => x.id === v.id); if (i < 0) list.push(v); else list[i] = v; };
 
 /* Overview */
@@ -108,7 +111,8 @@ ${field('description', 'Description', p.description, { rows: 5, attrs: 'maxlengt
   const spec = (s = { k: '', v: '' }) => { const li = document.createElement('li'); li.innerHTML = `<input aria-label="Specification name" placeholder="Colour" maxlength="60" value="${esc(s.k)}"><input aria-label="Specification value" placeholder="Black" maxlength="200" value="${esc(s.v)}"><button type="button" class="btn del" aria-label="Remove specification">${icon('close')}</button>`; $('button', li).onclick = () => { li.remove(); dirty = true; }; $('#specs').append(li); return li; };
   p.specs.forEach(spec); $('#addspec').onclick = () => $('input', spec()).focus();
   form(f, (v) => {
-    const build = (list) => ({ ...v, id: old?.id || uniqueId(v.name, list.map((x) => x.id)), createdAt: old?.createdAt || new Date().toISOString(), images: ph.list, specs: $$('#specs li').map((li) => { const [k, w] = $$('input', li); return { k: k.value, v: w.value }; }), available: !!v.available, featured: !!v.featured, popular: !!v.popular, visible: !!v.visible });
+    const createdAt = old?.createdAt || new Date().toISOString(), clean = (x) => cleanProduct(x, D.categories).value;
+    const build = (list) => withId(list, { ...v, createdAt, images: ph.list, specs: $$('#specs li').map((li) => { const [k, w] = $$('input', li); return { k: k.value, v: w.value }; }), available: !!v.available, featured: !!v.featured, popular: !!v.popular, visible: !!v.visible }, old, clean);
     const r = cleanProduct(build(D.products), D.categories); if (r.errors.length) return errors(r.errors);
     save(`${old ? 'Update' : 'Add'} ${r.value.name}`, (d) => upsert(d.products, cleanProduct(build(d.products), d.categories).value), ph.files(), '#products');
   });
@@ -123,7 +127,7 @@ function service(id) {
   view('services', `<div class="head"><h1>${old ? 'Edit service' : 'Add a service'}</h1></div><form class="f" novalidate>${field('name', 'Service name', s.name, { attrs: 'maxlength="120"' })}<div class="two"><div><label for="cat">Category</label><select id="cat" name="category">${options(cats, s.category)}</select></div>${field('price', 'Charge (₹), optional', s.price, { type: 'number', attrs: 'min="0" step="any"' })}</div>${field('description', 'Description', s.description, { rows: 5 })}<div><span class="lab">Photo, optional</span><div id="ph"></div></div><div>${check('available', 'Available now', s.available)}${check('visible', 'Show on the website', s.visible)}</div>
 <div class="err" role="alert" hidden></div><div class="bar"><button class="btn main">Save service</button><a class="btn" href="#services">Cancel</a>${old ? '<button type="button" class="btn del">Delete</button>' : ''}</div></form>`);
   const f = $('form'), ph = photos($('#ph'), 'services', slugName(f), [s.image].filter(Boolean), 1);
-  form(f, (v) => { const build = (l) => ({ ...v, id: old?.id || uniqueId(v.name, l.map((x) => x.id)), image: ph.list[0] || null, available: !!v.available, visible: !!v.visible }), r = cleanService(build(D.services), D.categories); if (r.errors.length) return errors(r.errors); save(`${old ? 'Update' : 'Add'} service ${r.value.name}`, (d) => upsert(d.services, cleanService(build(d.services), d.categories).value), ph.files(), '#services'); });
+  form(f, (v) => { const build = (l) => withId(l, { ...v, image: ph.list[0] || null, available: !!v.available, visible: !!v.visible }, old, (x) => cleanService(x, D.categories).value), r = cleanService(build(D.services), D.categories); if (r.errors.length) return errors(r.errors); save(`${old ? 'Update' : 'Add'} service ${r.value.name}`, (d) => upsert(d.services, cleanService(build(d.services), d.categories).value), ph.files(), '#services'); });
   const del = $('.bar .del'); if (del) del.onclick = () => confirm(`Delete “${old.name}”?`) && save(`Delete service ${old.name}`, (d) => { d.services = d.services.filter((x) => x.id !== old.id); }, [], '#services');
 }
 
@@ -143,7 +147,7 @@ function category(id) {
 ${check('visible', 'Show on the website', c.visible)}<div class="err" role="alert" hidden></div><div class="bar"><button class="btn main">Save category</button><a class="btn" href="#categories">Cancel</a>${old ? '<button type="button" class="btn del">Delete</button>' : ''}</div></form>`);
   const row = (s = { id: '', name: '' }) => { const li = document.createElement('li'); li.dataset.id = s.id; li.innerHTML = `<input aria-label="Type name" maxlength="80" value="${esc(s.name)}"><button type="button" class="btn del" aria-label="Remove type">${icon('close')}</button>`; $('button', li).onclick = () => { li.remove(); dirty = true; }; $('#subs').append(li); return li; };
   c.subs.forEach(row); $('#addsub').onclick = () => $('input', row()).focus(); const k = $('#kind'); k.onchange = () => ($('#types').hidden = k.value === 'service'); k.onchange();
-  form($('form'), (v) => { const build = (l) => ({ ...v, kind: k.value, id: old?.id || uniqueId(v.name, l.map((x) => x.id)), visible: !!v.visible, subs: $$('#subs li').map((li) => ({ id: li.dataset.id, name: $('input', li).value })) }), r = cleanCategory(build(D.categories)); if (r.errors.length) return errors(r.errors); save(`${old ? 'Update' : 'Add'} category ${r.value.name}`, (d) => upsert(d.categories, cleanCategory(build(d.categories)).value), [], '#categories'); });
+  form($('form'), (v) => { const build = (l) => withId(l, { ...v, kind: k.value, visible: !!v.visible, subs: $$('#subs li').map((li) => ({ id: li.dataset.id, name: $('input', li).value })) }, old, (x) => cleanCategory(x).value), r = cleanCategory(build(D.categories)); if (r.errors.length) return errors(r.errors); save(`${old ? 'Update' : 'Add'} category ${r.value.name}`, (d) => upsert(d.categories, cleanCategory(build(d.categories)).value), [], '#categories'); });
   const del = $('.bar .del'); if (del) del.onclick = () => { if (used) return errors([`Move or delete the ${used} item${used === 1 ? '' : 's'} in this category first. You can also hide the category instead.`]); if (confirm(`Delete “${old.name}”?`)) save(`Delete category ${old.name}`, (d) => { if (usedBy(d, old.id)) throw new Error('Something was just added to this category from another device.'); d.categories = d.categories.filter((x) => x.id !== old.id); }, [], '#categories'); };
 }
 
@@ -183,4 +187,4 @@ addEventListener('hashchange', () => { if (location.hash === here) return; if (!
 addEventListener('beforeunload', (e) => { if (dirty) e.preventDefault(); });
 
 const saved = await vault.get();
-if (saved) start(saved).catch((e) => { if (e.status === 401) vault.clear(); login(e.message); }); else login();
+if (saved) start(saved).catch((e) => { if (e.denied) vault.clear(); login(e.message); }); else login();

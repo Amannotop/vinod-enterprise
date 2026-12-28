@@ -1,4 +1,5 @@
 _site/
+.content/
 node_modules/
 dist/
 .DS_Store

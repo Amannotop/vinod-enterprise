@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '7,37 * * * *'
 permissions:
   contents: read
   pages: write
@@ -23,6 +25,12 @@ jobs:
           node-version: 22
       - id: pages
         uses: actions/configure-pages@v5
+      - uses: actions/cache@v4
+        with:
+          path: .content/images
+          key: photos-${{ github.run_id }}
+          restore-keys: photos-
+      - run: node lib/fetch-content.js
       - run: node build.js
         env:
           SITE_ORIGIN: ${{ steps.pages.outputs.origin }}

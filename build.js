@@ -3,7 +3,7 @@ import fs from 'node:fs'; import path from 'node:path';
 import { createSite } from './lib/render.js';
 import { cleanProduct, cleanService, cleanCategory, cleanSettings } from './admin/shared.js';
 
-const src = process.env.CONTENT_DIR || '.', out = process.env.OUT_DIR || '_site';
+const src = process.env.CONTENT_DIR || (fs.existsSync('.content/data') ? '.content' : '.'), out = process.env.OUT_DIR || '_site';
 const read = (f) => JSON.parse(fs.readFileSync(path.join(src, 'data', f), 'utf8'));
 // A bad entry is left out with a warning, so one mistake can't take the whole site down.
 const clean = (list, fn, label) => { const seen = new Set(); return list.flatMap((x) => { const { value, errors } = fn(x); if (seen.has(value.id)) errors.push('Duplicate id.'); if (errors.length) { console.warn(`::warning::Skipped ${label} "${x?.name}": ${errors.join(' ')}`); return []; } seen.add(value.id); return [value]; }); };
@@ -23,5 +23,6 @@ write('404.html', site.notFound); write('sitemap.xml', site.sitemap); write('rob
 fs.cpSync('assets', path.join(out, 'assets'), { recursive: true }); fs.cpSync('admin', path.join(out, 'admin'), { recursive: true });
 fs.copyFileSync('admin/shared.js', path.join(out, 'assets/shared.js'));
 if (fs.existsSync(path.join(src, 'images'))) fs.cpSync(path.join(src, 'images'), path.join(out, 'images'), { recursive: true });
-write('assets/icon.svg', site.icon); write('data/index.json', JSON.stringify(site.index));
+write('assets/icon.svg', site.icon); if (fs.existsSync(path.join(src, 'data/version.json'))) write('data/version.json', fs.readFileSync(path.join(src, 'data/version.json')));
+write('data/index.json', JSON.stringify(site.index));
 console.log(`Built ${Object.keys(site.pages).length} pages, ${products.length} products, ${services.length} services.`);

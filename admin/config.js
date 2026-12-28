@@ -1,2 +1,5 @@
-// The GitHub repository this admin edits. Change these if the repository is moved or renamed.
-export default { owner: 'Amannotop', repo: 'vinod-enterprise', branch: 'main' };
+export default {
+  // Web app address from Google Apps Script. It ends in /exec.
+  database: '',
+  site: 'https://amannotop.github.io/vinod-enterprise/'
+};
