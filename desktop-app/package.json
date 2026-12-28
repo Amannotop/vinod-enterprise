@@ -1,7 +1,7 @@
 {
   "name": "vinod-enterprise-manager",
   "productName": "Vinod Enterprise Manager",
-  "version": "1.0.0",
+  "version": "1.3.0",
   "description": "Add and edit products on the Vinod Enterprise website",
   "author": "Vinod Enterprise",
   "private": true,

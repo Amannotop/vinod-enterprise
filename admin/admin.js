@@ -17,21 +17,15 @@ const catName = (id) => D.categories.find((c) => c.id === id)?.name || 'No categ
 
 /* Saving */
 async function save(_what, edit, uploads, after) {
-  const buttons = $$('main button'); buttons.forEach((b) => (b.disabled = true));
-  try { const r = await repo.save(edit, uploads); D = r.data; dirty = false; toast(r.started ? 'Saved. Your website will update in a few minutes.' : 'Saved. Your website will update at its next check.'); watch(r.rev); after ? (location.hash === after ? route() : (location.hash = after)) : route(); return true; }
-  catch (e) { toast(e.message, true); buttons.forEach((b) => (b.disabled = false)); return false; }
+  const main=$('main'); if(main.inert)return false;
+  main.inert=true; $('.side').inert=true; toast('Saving to Google…');
+  try { const r=await repo.save(edit,uploads); D=r.data; dirty=false; statusText='Saved to Google'; toast('Saved to Google. Refresh the shop to see changes.'); if(after && location.hash!==after) location.hash=after; else route(); return true; }
+  catch(e){main.inert=false;$('.side').inert=false;toast(e.message,true);return false}
 }
-function setStatus(t) { statusText = t; const s = $('.status'); if (s) s.textContent = t; }
-async function watch(rev) {
-  const run = ++statusRun; setStatus('Saved. Website updating…');
-  for (let i = 0; i < 240; i++) { await new Promise((r) => setTimeout(r, 15000)); if (run !== statusRun) return; if (await repo.isLive(rev)) { if (run === statusRun) setStatus('Website is up to date'); return; } }
-  setStatus('Saved. Website not updated yet.');
-}
-
 /* Sign in */
 function login(error = '') {
   repo = null; D = null; statusRun++;
-  app.innerHTML = `<div class="login"><div class="brand"><img src="icon.svg" alt="">Vinod Enterprise</div><h1>Sign in to manage your shop</h1><p>Changes you make here appear on your website.</p>
+  app.innerHTML = `<div class="login"><div class="brand"><img src="icon.svg" alt="">Vinod Enterprise</div><h1>Shop manager</h1><p>Sign in to manage products, services and shop details.</p>
 <form class="f"><input type="text" name="username" value="Vinod Enterprise" autocomplete="username" hidden><div><label for="key">Shop key</label><input id="key" type="password" autocomplete="current-password" required spellcheck="false"></div><div class="err" role="alert" ${error ? '' : 'hidden'}>${esc(error)}</div><button class="btn main">Sign in</button></form>
 <details><summary>Lost your shop key?</summary><p>Open your Google Apps Script project, choose createShopKey and press Run. The new key appears in the execution log and the old one stops working.</p></details></div>`;
   $('form').onsubmit = async (e) => { e.preventDefault(); const b = $('.main'); b.disabled = true; b.textContent = 'Signing in…'; const key = $('#key').value.trim(); try { await start(key); await vault.set(key); } catch (x) { login(x.message); } };
@@ -41,7 +35,8 @@ async function start(key) { const r = new Database({ ...config, key }), d = awai
 /* Layout */
 const NAV = [['home', 'Home', 'home'], ['products', 'Products', 'bag'], ['services', 'Services', 'file'], ['categories', 'Categories', 'grid'], ['banners', 'Banners', 'image'], ['shop', 'Shop', 'gear']];
 function view(tab, html) {
-  app.innerHTML = `<div class="shell"><nav class="side" aria-label="Manager"><div class="brand"><img src="icon.svg" alt="">Vinod Enterprise</div>${NAV.map(([k, n, i]) => `<a href="#${k}"${k === tab ? ' aria-current="page"' : ''}>${icon(i)}<span>${n}</span></a>`).join('')}<div class="status end" role="status">${esc(statusText)}</div><a href="${siteUrl()}" target="_blank" rel="noopener">${icon('arrow')}View website</a><button type="button" class="out">${icon('close')}Sign out</button></nav><main tabindex="-1">${html}</main></div>`;
+  app.innerHTML = `<div class="shell"><nav class="side" aria-label="Manager"><div class="brand"><img src="icon.svg" alt="">Vinod Enterprise</div>${NAV.map(([k, n, i]) => `<a href="#${k}"${k === tab ? ' aria-current="page"' : ''}>${icon(i)}<span>${n}</span></a>`).join('')}<div class="status end" role="status">${esc(statusText)}</div><a href="${siteUrl()}" target="_blank" rel="noopener">${icon('arrow')}View website</a><button type="button" class="out">${icon('close')}Sign out</button></nav><main tabindex="-1"><div class="mast"><strong>Vinod Enterprise <small>Manager</small></strong><button type="button" id="sync">Refresh</button></div>${html}</main></div>`;
+  $('#sync').onclick=async e=>{if(!leave())return;const btn=e.currentTarget;btn.disabled=true;btn.textContent='Loading…';const current=repo;try{const data=await current.load();if(current===repo&&btn.isConnected&&(!dirty||confirm('Replace unsaved edits with the latest catalogue?'))){D=data;route();toast('Latest catalogue loaded')}}catch(err){toast(err.message,true)}finally{btn.disabled=false;btn.textContent='Refresh'}};
   $$('.out').forEach((b) => (b.onclick = async () => { if (leave()) { await vault.clear(); location.hash = ''; login(); } }));
   scrollTo(0, 0);
 }
