@@ -1,0 +1,27 @@
+// Turns data/ and images/ into the finished website in _site/. No dependencies.
+import fs from 'node:fs'; import path from 'node:path';
+import { createSite } from './lib/render.js';
+import { cleanProduct, cleanService, cleanCategory, cleanSettings } from './admin/shared.js';
+
+const src = process.env.CONTENT_DIR || '.', out = process.env.OUT_DIR || '_site';
+const read = (f) => JSON.parse(fs.readFileSync(path.join(src, 'data', f), 'utf8'));
+// A bad entry is left out with a warning, so one mistake can't take the whole site down.
+const clean = (list, fn, label) => { const seen = new Set(); return list.flatMap((x) => { const { value, errors } = fn(x); if (seen.has(value.id)) errors.push('Duplicate id.'); if (errors.length) { console.warn(`::warning::Skipped ${label} "${x?.name}": ${errors.join(' ')}`); return []; } seen.add(value.id); return [value]; }); };
+
+const allCats = clean(read('categories.json'), cleanCategory, 'category');
+const categories = allCats.filter((c) => c.visible), shown = (x) => x.visible && categories.some((c) => c.id === x.category);
+const products = clean(read('products.json'), (p) => cleanProduct(p, allCats), 'product').filter(shown);
+const services = clean(read('services.json'), (s) => cleanService(s, allCats), 'service').filter(shown);
+const s = cleanSettings(read('settings.json'));
+if (s.errors.length) console.warn(`::warning::Shop details: ${s.errors.join(' ')}`);
+
+const site = createSite({ products, services, categories, settings: s.value, base: (process.env.BASE_PATH || '').replace(/\/$/, ''), origin: (process.env.SITE_ORIGIN || 'http://localhost:4173').replace(/\/$/, '') });
+fs.rmSync(out, { recursive: true, force: true });
+const write = (f, t) => { f = path.join(out, f); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); };
+for (const [p, html] of Object.entries(site.pages)) write(p + 'index.html', html);
+write('404.html', site.notFound); write('sitemap.xml', site.sitemap); write('robots.txt', site.robots); write('.nojekyll', '');
+fs.cpSync('assets', path.join(out, 'assets'), { recursive: true }); fs.cpSync('admin', path.join(out, 'admin'), { recursive: true });
+fs.copyFileSync('admin/shared.js', path.join(out, 'assets/shared.js'));
+if (fs.existsSync(path.join(src, 'images'))) fs.cpSync(path.join(src, 'images'), path.join(out, 'images'), { recursive: true });
+write('assets/icon.svg', site.icon); write('data/index.json', JSON.stringify(site.index));
+console.log(`Built ${Object.keys(site.pages).length} pages, ${products.length} products, ${services.length} services.`);

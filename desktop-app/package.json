@@ -1,0 +1,75 @@
+{
+  "name": "vinod-enterprise-manager",
+  "productName": "Vinod Enterprise Manager",
+  "version": "1.0.0",
+  "description": "Add and edit products on the Vinod Enterprise website",
+  "author": "Vinod Enterprise",
+  "private": true,
+  "type": "module",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:mac": "electron-builder --mac",
+    "build:win": "electron-builder --win",
+    "build:linux": "electron-builder --linux"
+  },
+  "build": {
+    "appId": "com.vinodenterprise.manager",
+    "files": [
+      "main.js",
+      "preload.cjs",
+      {
+        "from": "../admin",
+        "to": "ui/admin"
+      },
+      {
+        "from": "../assets/fonts",
+        "to": "ui/assets/fonts"
+      }
+    ],
+    "icon": "icon.png",
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "category": "public.app-category.business",
+      "identity": "-",
+      "hardenedRuntime": false
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "createDesktopShortcut": "always"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "Office"
+    },
+    "artifactName": "Vinod-Enterprise-Manager-${os}.${ext}"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  }
+}
