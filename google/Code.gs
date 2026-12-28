@@ -9,7 +9,16 @@ const JSON_COLS = ['images', 'specs', 'subs', 'social', 'why', 'banners'], BOOL_
 const IMAGE = /^images\/(products|services|banners)\/[\w-]+\.(webp|jpg|png)$/;
 const props_ = () => PropertiesService.getScriptProperties();
 
-/** Run once from the editor. Makes a new sign-in key and shows it in the execution log. Running it again replaces the old key. */
+/** Run this once from the editor after pasting the code. */
+function finishSetup() {
+  const settings = readAll_().settings;
+  if (!settings.businessName) throw new Error('The catalogue is missing. Run setupShop from the first script before this one.');
+  if (!settings.whatsapp) { settings.whatsapp = '+918837040369'; writeTab_('settings', settings); }
+  console.log('WhatsApp number: ' + readAll_().settings.whatsapp);
+  createShopKey();
+}
+
+/** Makes a new sign-in key and shows it in the execution log. Running it again replaces the old key. */
 function createShopKey() {
   const key = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '').slice(0, 40);
   props_().setProperty('keyHash', hash_(key));
