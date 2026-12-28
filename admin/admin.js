@@ -53,7 +53,7 @@ const check = (n, label, on) => `<label class="chk"><input type="checkbox" name=
 const options = (l, v) => l.map((c) => `<option value="${esc(c.id)}"${c.id === v ? ' selected' : ''}>${esc(c.name)}</option>`).join('');
 const vals = (f) => Object.fromEntries(new FormData(f));
 const priceText = (p) => (finalPrice(p) == null ? 'No price' : `${money(finalPrice(p))}${hasSale(p) ? ` <s>${money(p.price)}</s>` : ''}`);
-const form = (f, submit) => { f.addEventListener('input', () => (dirty = true)); f.onsubmit = (e) => { e.preventDefault(); submit(vals(f)); }; };
+const form = (f, submit) => { f.addEventListener('input', () => { dirty = true; $('.err', f).hidden = true; }); f.onsubmit = (e) => { e.preventDefault(); submit(vals(f)); }; };
 const upsert = (list, v) => { const i = list.findIndex((x) => x.id === v.id); if (i < 0) list.push(v); else list[i] = v; };
 
 /* Overview */

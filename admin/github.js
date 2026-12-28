@@ -10,10 +10,13 @@ export class Repo {
   constructor({ owner, repo, branch, token }) { Object.assign(this, { owner, repo, branch }); this.token = token; }
 
   async api(path, { method = 'GET', body, raw } = {}) {
+    const options = { method, cache: 'no-store', body: body && JSON.stringify(body), headers: { Authorization: `Bearer ${this.token}`, Accept: raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' } };
+    // Every call here is safe to repeat, so a dropped connection is retried before giving up.
     let res;
-    try {
-      res = await fetch(`${API}/repos/${this.owner}/${this.repo}${path}`, { method, cache: 'no-store', body: body && JSON.stringify(body), headers: { Authorization: `Bearer ${this.token}`, Accept: raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' } });
-    } catch { throw new SaveError('No internet connection, or GitHub could not be reached.'); }
+    for (let n = 1; !res; n++) {
+      try { res = await fetch(`${API}/repos/${this.owner}/${this.repo}${path}`, { ...options, signal: AbortSignal.timeout(body ? 60000 : 12000) }); }
+      catch { if (n >= 7) throw new SaveError('GitHub could not be reached. Check your internet connection and try again.'); await new Promise((r) => setTimeout(r, 700)); }
+    }
     if (res.ok) return res.json();
     const info = await res.json().catch(() => ({}));
     const say = { 401: 'GitHub did not accept this access key. It may have expired. Sign in again with a new one.', 403: 'This access key is not allowed to do that. It needs “Contents: Read and write”.', 404: 'The website’s repository was not found, or this access key cannot open it.' }[res.status];
