@@ -15,7 +15,8 @@ const services = clean(read('services.json'), (s) => cleanService(s, allCats), '
 const s = cleanSettings(read('settings.json'));
 if (s.errors.length) console.warn(`::warning::Shop details: ${s.errors.join(' ')}`);
 
-const site = createSite({ products, services, categories, settings: s.value, base: (process.env.BASE_PATH || '').replace(/\/$/, ''), origin: (process.env.SITE_ORIGIN || 'http://localhost:4173').replace(/\/$/, '') });
+const art = new Set(fs.readdirSync('assets/art').map((f) => path.parse(f).name));
+const site = createSite({ art, products, services, categories, settings: s.value, base: (process.env.BASE_PATH || '').replace(/\/$/, ''), origin: (process.env.SITE_ORIGIN || 'http://localhost:4173').replace(/\/$/, '') });
 fs.rmSync(out, { recursive: true, force: true });
 const write = (f, t) => { f = path.join(out, f); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); };
 for (const [p, html] of Object.entries(site.pages)) write(p + 'index.html', html);
