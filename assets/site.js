@@ -80,7 +80,7 @@ if (share) share.onclick = async () => {
 const grid = $('[data-grid]'), form = $('[data-controls]'), extra = $('[data-extra]'), params = new URLSearchParams(location.search);
 if (grid || extra) {
   const q = extra ? (params.get('q') || '').trim().slice(0, 80) : '';
-  const words = q.toLowerCase().split(/\s+/).filter(Boolean).map((w) => (w.length > 3 ? w.replace(/s$/, '') : w)), hit = (el) => words.every((w) => el.dataset.name.includes(w));
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean).map((w) => (w.length > 3 ? w.replace(/s$/, '') : w)), hit = (el) => words.every((w) => match(el.dataset.name,w));
   let extras = 0;
   if (q) {
     $('#hs').value = q; $('[data-h1]').textContent = `Results for “${q}”`; $('[data-empty]')?.remove();
@@ -92,8 +92,8 @@ if (grid || extra) {
   const sorts = { new: (a, b) => b.dataset.new.localeCompare(a.dataset.new), low: (a, b) => price(a, 1e9) - price(b, 1e9), high: (a, b) => price(b, -1) - price(a, -1), name: (a, b) => a.dataset.name.localeCompare(b.dataset.name) };
   const run = () => {
     const f = form ? Object.fromEntries(new FormData(form)) : {}; let n = 0;
-    for (const c of cards) { c.hidden = !(hit(c) && (!f.cat || c.dataset.cat === f.cat) && (!f.sub || c.dataset.sub === f.sub) && (!f.stock || c.dataset.stock === f.stock)); if (!c.hidden) n++; }
-    grid?.append(...cards.sort(sorts[f.sort] || sorts.new));
+    for (const c of cards) { c.hidden = !(hit(c) && (!f.brand||c.dataset.brand===f.brand)&&(!f.colour||c.dataset.colour===f.colour)&&(!f.min||price(c,-1)>=+f.min)&&(!f.max||price(c,Infinity)<=+f.max)&& (!f.cat || c.dataset.cat === f.cat) && (!f.sub || c.dataset.sub === f.sub) && (!f.stock || c.dataset.stock === f.stock)); if (!c.hidden) n++; }
+    cards.sort(sorts[f.sort] || sorts.new); if(grid&&cards.some((c,i)=>grid.children[i]!==c))grid.append(...cards);
     if (form) { $('[data-found]').textContent = `${n} product${n === 1 ? '' : 's'}`; form.hidden = !!q && !cards.some(hit); }
     const none = $('[data-none]'); if (none) none.hidden = !!(n || extras || (!q && !cards.length));
   };
@@ -118,3 +118,6 @@ if(form&&grid){
  const layout=()=>{grid.classList.toggle('listing',!phoneView.matches);mode.textContent=phoneView.matches?'List view':'Grid view'};layout();phoneView.addEventListener('change',layout);
 }
 if(phoneView.matches){const input=document.querySelector('.subsearch input');if(input)input.placeholder='Search the shop'}
+
+import {enhance,match} from './shop.js';
+enhance({$,$$,root,catalogue,toast,grid,form,dlg,draw});
