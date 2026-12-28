@@ -27,3 +27,8 @@ if (fs.existsSync(path.join(src, 'images'))) fs.cpSync(path.join(src, 'images'),
 write('assets/icon.svg', site.icon); if (fs.existsSync(path.join(src, 'data/version.json'))) write('data/version.json', fs.readFileSync(path.join(src, 'data/version.json')));
 write('data/index.json', JSON.stringify(site.index));
 console.log(`Built ${Object.keys(site.pages).length} pages, ${products.length} products, ${services.length} services.`);
+if (!process.env.DEMO) {
+ fs.mkdirSync(path.join(out,'lib'),{recursive:true});fs.copyFileSync('lib/render.js',path.join(out,'lib/render.js'));
+ const revision=fs.existsSync(`${src}/data/version.json`)?read('version.json').rev:'';
+ write('assets/live-config.js',`export const revision=${JSON.stringify(revision)},art=new Set(${JSON.stringify([...art])});`);
+}

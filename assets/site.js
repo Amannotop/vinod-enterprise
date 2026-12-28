@@ -26,7 +26,7 @@ function count() { const n = load().reduce((s, x) => s + x.qty, 0), b = $('[data
 count(); addEventListener('storage', count);
 
 let index;
-const catalogue = () => (index ??= fetch(`${root.base}/data/index.json`).then((r) => { if (!r.ok) throw new Error('unavailable'); return r.json(); }).catch((e) => { index = null; throw e; }));
+const catalogue = () => window.shopIndex || (index ??= fetch(`${root.base}/data/index.json`).then((r) => { if (!r.ok) throw new Error('unavailable'); return r.json(); }).catch((e) => { index = null; throw e; }));
 const dlg = $('#list'), box = $('[data-list]');
 let send = () => {};
 async function draw() {
@@ -109,3 +109,4 @@ if (enq) enq.onsubmit = (e) => {
 };
 const mode = $('#viewmode');
 if(mode && grid) mode.onclick=()=>{mode.textContent=grid.classList.toggle('listing')?'Grid view':'List view'};
+if(!import.meta.url.includes('?updated')&&!$('.demo'))import('./live.js').then(m=>m.refresh()).catch(()=>{});
